@@ -6,12 +6,9 @@ part of 'app_router.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$appRouterHash() => r'146223e36bd0987e912249fe600e41b471839ab5';
+String _$appRouterHash() => r'daa8c747c782f143c979ef14a7c19d35b9d248d6';
 
-/// Top-level router. Real routes (lesson, review, checkpoint, progress,
-/// settings) are added in later phases.
-///
-/// Copied from [appRouter].
+/// See also [appRouter].
 @ProviderFor(appRouter)
 final appRouterProvider = Provider<GoRouter>.internal(
   appRouter,

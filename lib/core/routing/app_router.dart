@@ -1,26 +1,68 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../../data/models/profile.dart';
+import '../../data/repositories/profile_repository.dart';
 import '../../features/home/home_screen.dart';
+import '../../features/lesson/lesson_screen.dart';
 import '../../features/onboarding/onboarding_screen.dart';
 import 'routes.dart';
 
 part 'app_router.g.dart';
 
-/// Top-level router. Real routes (lesson, review, checkpoint, progress,
-/// settings) are added in later phases.
-@Riverpod(keepAlive: true)
-GoRouter appRouter(Ref ref) => GoRouter(
-      initialLocation: Routes.home,
-      routes: <RouteBase>[
-        GoRoute(
-          path: Routes.home,
-          builder: (_, _) => const HomeScreen(),
-        ),
-        GoRoute(
-          path: Routes.onboarding,
-          builder: (_, _) => const OnboardingScreen(),
-        ),
-      ],
+/// Notifies go_router to re-run [GoRouter.redirect] whenever the current
+/// profile state changes (loading -> data, null -> created, etc.).
+class _ProfileRefreshNotifier extends ChangeNotifier {
+  _ProfileRefreshNotifier(this._ref) {
+    _ref.listen<AsyncValue<UserProfile?>>(
+      currentProfileProvider,
+      (_, _) => notifyListeners(),
     );
+  }
+  // ignore: unused_field
+  final Ref _ref;
+}
+
+@Riverpod(keepAlive: true)
+GoRouter appRouter(Ref ref) {
+  final _ProfileRefreshNotifier notifier = _ProfileRefreshNotifier(ref);
+
+  return GoRouter(
+    initialLocation: Routes.home,
+    refreshListenable: notifier,
+    redirect: (context, state) {
+      final AsyncValue<UserProfile?> snapshot =
+          ref.read(currentProfileProvider);
+      // While loading, hold the user wherever they are — typically the
+      // initial route (home) renders a loader since its data depends on
+      // the same chain.
+      if (snapshot.isLoading) return null;
+
+      final UserProfile? profile = snapshot.valueOrNull;
+      final bool atOnboarding =
+          state.matchedLocation == Routes.onboarding;
+
+      if (profile == null && !atOnboarding) return Routes.onboarding;
+      if (profile != null && atOnboarding) return Routes.home;
+      return null;
+    },
+    routes: <RouteBase>[
+      GoRoute(
+        path: Routes.home,
+        builder: (_, _) => const HomeScreen(),
+      ),
+      GoRoute(
+        path: Routes.onboarding,
+        builder: (_, _) => const OnboardingScreen(),
+      ),
+      GoRoute(
+        path: Routes.lesson,
+        builder: (BuildContext _, GoRouterState state) => LessonScreen(
+          topicId: state.pathParameters['topicId'] ?? '',
+        ),
+      ),
+    ],
+  );
+}

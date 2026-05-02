@@ -74,3 +74,10 @@ class ProfileRepository {
 @Riverpod(keepAlive: true)
 ProfileRepository profileRepository(Ref ref) =>
     ProfileRepository(ref.watch(appDatabaseProvider));
+
+/// Async snapshot of the single profile row. Null while loading or before
+/// first onboarding completes; non-null afterwards. The router redirect
+/// keys off this to gate the Onboarding screen.
+@Riverpod(keepAlive: true)
+Future<UserProfile?> currentProfile(Ref ref) =>
+    ref.watch(profileRepositoryProvider).get();
