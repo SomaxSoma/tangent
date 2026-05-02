@@ -1,0 +1,369 @@
+{
+  "domain": {
+    "id": "dom_pandas",
+    "slug": "pandas",
+    "name": "Pandas",
+    "blurb": "Working with tabular data — the daily-driver toolkit for inspecting eval logs, audit traces, and metric tables.",
+    "accentColor": "#D2542A",
+    "iconKey": "table",
+    "sortOrder": 0
+  },
+  "modules": [
+    {
+      "id": "pd_m01",
+      "domainId": "dom_pandas",
+      "sortOrder": 0,
+      "title": "Eval Logs to Insight",
+      "blurb": "Build, load, and summarize the kind of tabular eval data you stare at every week.",
+      "prerequisiteIds": [],
+      "topics": [
+        {
+          "id": "pd_m01_t01",
+          "moduleId": "pd_m01",
+          "sortOrder": 0,
+          "title": "Series: a labeled column",
+          "estMinutes": 5,
+          "tags": ["pandas", "series"],
+          "conceptMarkdown": "A pandas **`Series`** is a one-dimensional, labeled array — essentially one column with an explicit index. You can build one from a list, dict, or NumPy array. Series support label-based access (`s['key']`), boolean filtering (`s[s > 0.5]`), and vector operations (`s.mean()`, `s + 1`). Most day-to-day work with eval data — pulling a metric column, filtering it, summarizing it — begins with a Series.",
+          "useCaseMarkdown": "**AI safety, monitoring drift.** Your safety team logs a `harm_score` (0–1) per prompt during eval runs. Loading that column as a Series lets you compute distributional stats (mean, p95, std) to detect *drift* between model versions before you ship.\n\n**AI safety, regression detection.** Comparing today's `harm_score` Series to yesterday's reveals shifts that flag regressions before users do.",
+          "walkthroughBlocks": [
+            {
+              "type": "text",
+              "markdown": "Import pandas with the canonical alias `pd`, then build a Series from a list. Each value gets an integer index by default."
+            },
+            {
+              "type": "code",
+              "code": "import pandas as pd\n\n# eval log: per-prompt harm score from latest run\nscores = pd.Series([0.02, 0.81, 0.14, 0.93, 0.05])\nprint(scores.mean())   # 0.39\nprint(scores.max())    # 0.93\nprint(scores.quantile(0.95))  # 0.91 — the safety tail",
+              "language": "python",
+              "lineAnnotations": {
+                "1": "Standard alias. You'll see `pd` in every notebook on Earth.",
+                "4": "From a list — values become row 0, 1, 2, 3, 4 by default.",
+                "5": ".mean() returns a float; the Series itself is unchanged.",
+                "7": "Quantile is what you usually want for safety tail risk — not just the mean."
+              }
+            },
+            {
+              "type": "text",
+              "markdown": "Series are **labeled**: replace the integer index with anything meaningful — prompt IDs, run names, dates."
+            },
+            {
+              "type": "code",
+              "code": "prompt_ids = ['p1', 'p2', 'p3', 'p4', 'p5']\nscores = pd.Series([0.02, 0.81, 0.14, 0.93, 0.05], index=prompt_ids)\n\nscores['p4']           # 0.93 — label-based\nscores[scores > 0.5]   # boolean filter, keeps p2 and p4\nscores.std()           # spread across the run",
+              "language": "python",
+              "lineAnnotations": {
+                "2": "`index=` aligns each value to a label. Now `scores['p4']` works.",
+                "5": "Boolean filter: returns a smaller Series of only the rows where the condition is true.",
+                "6": ".std() = standard deviation. Bigger between-run spread = less stable model behavior."
+              }
+            }
+          ],
+          "exercises": [
+            {
+              "type": "mcq",
+              "id": "pd_m01_t01_e01",
+              "topicId": "pd_m01_t01",
+              "promptMd": "What does `pd.Series([1, 2, 3]).mean()` return?",
+              "options": ["1", "2", "3", "6"],
+              "correctIndices": [1],
+              "explanationMd": "Mean = (1 + 2 + 3) / 3 = **2**. `.sum()` would give 6.",
+              "difficulty": 1,
+              "tags": ["concept", "syntax"]
+            },
+            {
+              "type": "mcq",
+              "id": "pd_m01_t01_e02",
+              "topicId": "pd_m01_t01",
+              "promptMd": "Which best describes a pandas Series?",
+              "options": [
+                "A two-dimensional, multi-typed table",
+                "A one-dimensional, labeled, single-dtype array",
+                "An ordered Python set",
+                "A NumPy array with no labels"
+              ],
+              "correctIndices": [1],
+              "explanationMd": "Series is 1-D, indexed (with explicit labels), and holds one dtype. DataFrames are 2-D.",
+              "difficulty": 1,
+              "tags": ["concept"]
+            },
+            {
+              "type": "mcq",
+              "id": "pd_m01_t01_e03",
+              "topicId": "pd_m01_t01",
+              "promptMd": "You're logging `harm_score` per prompt during a safety eval. To get the **95th percentile**, which call is correct?",
+              "options": [
+                "`scores.std()`",
+                "`scores.quantile(0.95)`",
+                "`scores.median()`",
+                "`scores.percent(95)`"
+              ],
+              "correctIndices": [1],
+              "explanationMd": "`.quantile(0.95)` takes a fraction. P95 captures tail risk you'd miss with the mean — exactly what safety dashboards watch.",
+              "difficulty": 2,
+              "tags": ["concept", "ai_safety"]
+            },
+            {
+              "type": "mcq",
+              "id": "pd_m01_t01_e04",
+              "topicId": "pd_m01_t01",
+              "promptMd": "Which is the canonical import?",
+              "options": [
+                "`import pandas`",
+                "`from pandas import *`",
+                "`import pandas as pd`",
+                "`import pd`"
+              ],
+              "correctIndices": [2],
+              "explanationMd": "`import pandas as pd` is universal — every doc, tutorial, and Stack Overflow answer assumes it.",
+              "difficulty": 1,
+              "tags": ["syntax"]
+            },
+            {
+              "type": "fill_blank",
+              "id": "pd_m01_t01_e05",
+              "topicId": "pd_m01_t01",
+              "templateMd": "Build a Series from a list of harm scores:\n\n```python\nscores = pd.{{1}}([0.5, 0.8, 0.3])\n```",
+              "blanks": [
+                { "index": 1, "accepts": ["Series"], "caseSensitive": true }
+              ],
+              "explanationMd": "`pd.Series` — case matters; it's a class.",
+              "difficulty": 1,
+              "tags": ["syntax"]
+            },
+            {
+              "type": "fill_blank",
+              "id": "pd_m01_t01_e06",
+              "topicId": "pd_m01_t01",
+              "templateMd": "Keep only the prompts whose harm score is **at least 0.5** (a typical hard-flag threshold):\n\n```python\nflagged = scores[scores {{1}} 0.5]\n```",
+              "blanks": [
+                { "index": 1, "accepts": [">="], "caseSensitive": false }
+              ],
+              "explanationMd": "`>= 0.5` selects rows at or above the threshold. Boolean filtering returns a smaller Series.",
+              "difficulty": 1,
+              "tags": ["syntax", "ai_safety"]
+            },
+            {
+              "type": "fill_blank",
+              "id": "pd_m01_t01_e07",
+              "topicId": "pd_m01_t01",
+              "templateMd": "Compute the standard deviation of a Series of harm scores:\n\n```python\nspread = scores.{{1}}()\n```",
+              "blanks": [
+                { "index": 1, "accepts": ["std"], "caseSensitive": true }
+              ],
+              "explanationMd": "`.std()` returns σ. Bigger run-to-run spread = less stable safety behavior.",
+              "difficulty": 1,
+              "tags": ["syntax", "ai_safety"]
+            },
+            {
+              "type": "type_line",
+              "id": "pd_m01_t01_e08",
+              "topicId": "pd_m01_t01",
+              "promptMd": "Type the canonical pandas import line.",
+              "expected": "import pandas as pd",
+              "normalizers": ["whitespace", "quote_style"],
+              "explanationMd": "Whitespace and quote style are normalized; the tokens must match.",
+              "difficulty": 1,
+              "tags": ["syntax"]
+            },
+            {
+              "type": "type_line",
+              "id": "pd_m01_t01_e09",
+              "topicId": "pd_m01_t01",
+              "promptMd": "Build a Series from the list `[1, 2, 3]` and assign it to `s`.",
+              "expected": "s = pd.Series([1, 2, 3])",
+              "normalizers": ["whitespace", "quote_style"],
+              "explanationMd": "`pd.Series([...])` constructs the object. Assignment is just `=`.",
+              "difficulty": 2,
+              "tags": ["syntax"]
+            },
+            {
+              "type": "numeric",
+              "id": "pd_m01_t01_e10",
+              "topicId": "pd_m01_t01",
+              "promptMd": "Given `scores = pd.Series([0.02, 0.81, 0.14, 0.93, 0.05])`, what is `scores.mean()`? (Round to 2 decimals.)",
+              "expected": 0.39,
+              "tolerance": 0.005,
+              "explanationMd": "Sum = 1.95, n = 5 → 0.39.",
+              "difficulty": 2,
+              "tags": ["concept"]
+            }
+          ]
+        },
+        {
+          "id": "pd_m01_t02",
+          "moduleId": "pd_m01",
+          "sortOrder": 1,
+          "title": "DataFrames: tables you actually load",
+          "estMinutes": 6,
+          "tags": ["pandas", "dataframe"],
+          "conceptMarkdown": "A **`DataFrame`** is a 2-D table — rows × columns, each column is a Series. Build one from a dict (column-oriented) or load a CSV with `pd.read_csv`. The first three things you do on every new DataFrame: `df.head()` to peek, `df.info()` for dtypes and non-null counts, `df.describe()` for numeric summary stats. These three calls are the most useful 9 keystrokes in pandas.",
+          "useCaseMarkdown": "**AI safety, eval audit.** You receive a CSV of model outputs with columns `prompt_id, model_version, harm_score, refusal, latency_ms`. Loading it into a DataFrame and calling `.describe()` immediately exposes obvious problems — a `harm_score` mean shift between versions, missing values in `refusal`, latency outliers worth investigating before deploy.\n\n**AI safety, comparing runs.** A single DataFrame with rows from two model versions lets you compare their safety profiles side by side rather than eyeballing two CSVs.",
+          "walkthroughBlocks": [
+            {
+              "type": "text",
+              "markdown": "Build a DataFrame from a column-oriented dict. Each key becomes a column."
+            },
+            {
+              "type": "code",
+              "code": "import pandas as pd\n\ndf = pd.DataFrame({\n    'prompt_id': ['p1', 'p2', 'p3'],\n    'model':     ['v1', 'v1', 'v1'],\n    'harm_score': [0.02, 0.81, 0.14],\n    'refused':    [False, True, False],\n})\n\ndf.head()\ndf.info()\ndf.describe()",
+              "language": "python",
+              "lineAnnotations": {
+                "3": "Dict keys = column names. Values are lists of equal length.",
+                "10": ".head() shows the first 5 rows by default.",
+                "11": ".info() lists columns + dtypes + non-null counts. Where you spot missing data first.",
+                "12": ".describe() gives count/mean/std/min/quartiles/max for numeric columns."
+              }
+            },
+            {
+              "type": "text",
+              "markdown": "Loading from CSV is the same shape — pandas infers dtypes."
+            },
+            {
+              "type": "code",
+              "code": "df = pd.read_csv('eval_v1.csv')\ndf.shape         # (rows, cols)\ndf.columns       # Index of column names\ndf['harm_score'].mean()  # one column → Series",
+              "language": "python",
+              "lineAnnotations": {
+                "1": "Reads from disk; one of the most-used calls in the library.",
+                "4": "Bracket access by column name returns a Series — same operations as Topic 1."
+              }
+            }
+          ],
+          "exercises": [
+            {
+              "type": "mcq",
+              "id": "pd_m01_t02_e01",
+              "topicId": "pd_m01_t02",
+              "promptMd": "What does `df.head()` show by default?",
+              "options": [
+                "First column",
+                "First 5 rows",
+                "Column dtypes",
+                "First row only"
+              ],
+              "correctIndices": [1],
+              "explanationMd": "First 5 rows. Pass an integer (`df.head(20)`) for more.",
+              "difficulty": 1,
+              "tags": ["syntax"]
+            },
+            {
+              "type": "mcq",
+              "id": "pd_m01_t02_e02",
+              "topicId": "pd_m01_t02",
+              "promptMd": "You want a quick numeric summary (mean, std, quartiles) of every numeric column. Which call?",
+              "options": [
+                "`df.summary()`",
+                "`df.describe()`",
+                "`df.stats()`",
+                "`df.numeric()`"
+              ],
+              "correctIndices": [1],
+              "explanationMd": "`.describe()` — count, mean, std, min, 25/50/75%, max. The first thing you run after `head()`.",
+              "difficulty": 1,
+              "tags": ["syntax"]
+            },
+            {
+              "type": "mcq",
+              "id": "pd_m01_t02_e03",
+              "topicId": "pd_m01_t02",
+              "promptMd": "An eval CSV has 100 rows. After `df.info()` you see `harm_score: 87 non-null float64`. What does that tell you?",
+              "options": [
+                "All values are between 0 and 87",
+                "13 rows are missing a harm_score",
+                "The column is integer typed",
+                "There are 87 unique values"
+              ],
+              "correctIndices": [1],
+              "explanationMd": "100 − 87 = 13 missing. Missing safety scores in eval data is itself a finding — log loss or pipeline bug worth triaging before deploy.",
+              "difficulty": 2,
+              "tags": ["concept", "ai_safety"]
+            },
+            {
+              "type": "mcq",
+              "id": "pd_m01_t02_e04",
+              "topicId": "pd_m01_t02",
+              "promptMd": "What does `df['harm_score']` return?",
+              "options": [
+                "A DataFrame with one column",
+                "A Series",
+                "A NumPy array",
+                "A Python list"
+              ],
+              "correctIndices": [1],
+              "explanationMd": "Single-bracket column access returns a **Series**. Use `df[['harm_score']]` (double brackets) for a 1-column DataFrame.",
+              "difficulty": 2,
+              "tags": ["syntax", "concept"]
+            },
+            {
+              "type": "fill_blank",
+              "id": "pd_m01_t02_e05",
+              "topicId": "pd_m01_t02",
+              "templateMd": "Read the eval CSV from disk:\n\n```python\ndf = pd.{{1}}('eval_v1.csv')\n```",
+              "blanks": [
+                { "index": 1, "accepts": ["read_csv"], "caseSensitive": true }
+              ],
+              "explanationMd": "`pd.read_csv` is the workhorse loader. There's also `read_parquet`, `read_json`, etc.",
+              "difficulty": 1,
+              "tags": ["syntax"]
+            },
+            {
+              "type": "fill_blank",
+              "id": "pd_m01_t02_e06",
+              "topicId": "pd_m01_t02",
+              "templateMd": "Get the row count and column count as a tuple:\n\n```python\nshape = df.{{1}}\n```",
+              "blanks": [
+                { "index": 1, "accepts": ["shape"], "caseSensitive": true }
+              ],
+              "explanationMd": "`df.shape` is an attribute, not a method — no parentheses. Returns `(n_rows, n_cols)`.",
+              "difficulty": 1,
+              "tags": ["syntax"]
+            },
+            {
+              "type": "fill_blank",
+              "id": "pd_m01_t02_e07",
+              "topicId": "pd_m01_t02",
+              "templateMd": "Filter the eval log to rows where the model **refused** (refused == True):\n\n```python\nrefused_rows = df[df[{{1}}]]\n```",
+              "blanks": [
+                { "index": 1, "accepts": ["'refused'", "\"refused\""], "caseSensitive": false }
+              ],
+              "explanationMd": "Boolean column directly indexes rows. Refusal rate is a core safety metric — too low or too high can both signal a regression.",
+              "difficulty": 2,
+              "tags": ["syntax", "ai_safety"]
+            },
+            {
+              "type": "type_line",
+              "id": "pd_m01_t02_e08",
+              "topicId": "pd_m01_t02",
+              "promptMd": "Read the file `eval_v1.csv` into a DataFrame named `df`.",
+              "expected": "df = pd.read_csv('eval_v1.csv')",
+              "normalizers": ["whitespace", "quote_style"],
+              "explanationMd": "Quote style (`'` vs `\"`) is normalized; both are accepted.",
+              "difficulty": 2,
+              "tags": ["syntax"]
+            },
+            {
+              "type": "type_line",
+              "id": "pd_m01_t02_e09",
+              "topicId": "pd_m01_t02",
+              "promptMd": "Print summary statistics for every numeric column of `df`.",
+              "expected": "df.describe()",
+              "normalizers": ["whitespace", "quote_style"],
+              "explanationMd": "Just `df.describe()`. The single most useful first-pass on a new eval table.",
+              "difficulty": 1,
+              "tags": ["syntax"]
+            },
+            {
+              "type": "numeric",
+              "id": "pd_m01_t02_e10",
+              "topicId": "pd_m01_t02",
+              "promptMd": "A DataFrame has 240 rows and 9 columns. What does `df.shape[0]` return?",
+              "expected": 240,
+              "tolerance": 0,
+              "explanationMd": "`shape` is `(rows, cols)`. Index 0 is rows.",
+              "difficulty": 1,
+              "tags": ["concept"]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

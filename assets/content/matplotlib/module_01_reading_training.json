@@ -1,0 +1,372 @@
+{
+  "domain": {
+    "id": "dom_matplotlib",
+    "slug": "matplotlib",
+    "name": "Matplotlib",
+    "blurb": "Plotting what your model is doing — loss curves, gradient norms, calibration, anomaly traces.",
+    "accentColor": "#D2542A",
+    "iconKey": "chart_line",
+    "sortOrder": 1
+  },
+  "modules": [
+    {
+      "id": "mpl_m01",
+      "domainId": "dom_matplotlib",
+      "sortOrder": 0,
+      "title": "Reading Training",
+      "blurb": "The core matplotlib calls you'll use to inspect a training run.",
+      "prerequisiteIds": [],
+      "topics": [
+        {
+          "id": "mpl_m01_t01",
+          "moduleId": "mpl_m01",
+          "sortOrder": 0,
+          "title": "Your first figure",
+          "estMinutes": 5,
+          "tags": ["matplotlib", "basics"],
+          "conceptMarkdown": "The simplest matplotlib call is **`plt.plot(x, y)`** — pass two equal-length sequences and a line is drawn. Add `plt.xlabel`, `plt.ylabel`, and `plt.title` to label what you're looking at, then `plt.show()` to display. This is the **`pyplot`** state-machine API; under the hood there's an implicit *figure* and *axes* you'll meet later. For a quick eval inspection, the state-machine API is fastest.",
+          "useCaseMarkdown": "**AI safety, training stability.** Plotting a loss curve is the single fastest way to spot training instability — a sudden upward kink, a flat line, divergence — *before* you push the checkpoint to deploy. A model that quietly diverged in the last 1k steps will produce miscalibrated outputs in production.\n\n**AI safety, calibration check.** Plotting predicted-confidence vs actual-accuracy reveals miscalibration. Overconfident models silently fail on novel inputs — a real safety issue.",
+          "walkthroughBlocks": [
+            {
+              "type": "text",
+              "markdown": "Convention: import as `plt`. Pass equal-length sequences."
+            },
+            {
+              "type": "code",
+              "code": "import matplotlib.pyplot as plt\n\nepochs = [1, 2, 3, 4, 5]\nloss   = [2.30, 1.05, 0.62, 0.41, 0.39]\n\nplt.plot(epochs, loss)\nplt.xlabel('epoch')\nplt.ylabel('train loss')\nplt.title('Run 47 — first 5 epochs')\nplt.show()",
+              "language": "python",
+              "lineAnnotations": {
+                "1": "`plt` is the universal alias.",
+                "6": "Default style is a thin blue line. Pass `marker='o'` for points.",
+                "7": "Always label axes — unlabeled plots cost time later.",
+                "10": "`plt.show()` triggers the render. In Jupyter the figure renders even without it."
+              }
+            },
+            {
+              "type": "text",
+              "markdown": "Style with kwargs: `marker`, `linestyle`, `color`, `label`. Add a legend if you label your lines."
+            },
+            {
+              "type": "code",
+              "code": "plt.plot(epochs, loss, marker='o', linestyle='--', color='#D2542A', label='v1')\nplt.legend()\nplt.show()",
+              "language": "python",
+              "lineAnnotations": {
+                "1": "Marker = points, linestyle = dashes, custom hex color, legend label.",
+                "2": "`plt.legend()` reads `label=` from each plot call."
+              }
+            }
+          ],
+          "exercises": [
+            {
+              "type": "mcq",
+              "id": "mpl_m01_t01_e01",
+              "topicId": "mpl_m01_t01",
+              "promptMd": "Which call adds a label to the y-axis?",
+              "options": [
+                "`plt.title('loss')`",
+                "`plt.ylabel('loss')`",
+                "`plt.label('y', 'loss')`",
+                "`plt.set_y('loss')`"
+              ],
+              "correctIndices": [1],
+              "explanationMd": "`plt.ylabel('loss')`. Title goes above the figure; xlabel/ylabel label the axes.",
+              "difficulty": 1,
+              "tags": ["syntax"]
+            },
+            {
+              "type": "mcq",
+              "id": "mpl_m01_t01_e02",
+              "topicId": "mpl_m01_t01",
+              "promptMd": "What's the canonical matplotlib import?",
+              "options": [
+                "`import matplotlib`",
+                "`from matplotlib import pyplot`",
+                "`import matplotlib.pyplot as plt`",
+                "`import plt`"
+              ],
+              "correctIndices": [2],
+              "explanationMd": "`import matplotlib.pyplot as plt`. Universal — every notebook in the wild assumes it.",
+              "difficulty": 1,
+              "tags": ["syntax"]
+            },
+            {
+              "type": "mcq",
+              "id": "mpl_m01_t01_e03",
+              "topicId": "mpl_m01_t01",
+              "promptMd": "Mid-training, your loss curve flattens at 1.8 instead of decreasing. From a safety standpoint, why does plotting it (rather than just printing the last-epoch number) matter?",
+              "options": [
+                "Plots are required by most papers",
+                "The shape of the curve reveals whether training stalled, diverged, or oscillated — failure modes that have very different deploy implications",
+                "Plotting compresses the data",
+                "It's faster than printing"
+              ],
+              "correctIndices": [1],
+              "explanationMd": "A flat-then-jagged curve, a divergent spike, and a smooth plateau all read the same in a single number but mean very different things for whether the checkpoint is safe to ship.",
+              "difficulty": 2,
+              "tags": ["concept", "ai_safety"]
+            },
+            {
+              "type": "mcq",
+              "id": "mpl_m01_t01_e04",
+              "topicId": "mpl_m01_t01",
+              "promptMd": "You called `plt.plot(epochs, loss, label='v1')` and `plt.plot(epochs, loss2, label='v2')`. To make both labels appear in a legend on the figure, you need:",
+              "options": [
+                "`plt.show_legend()`",
+                "`plt.legend()`",
+                "`plt.label_box()`",
+                "Nothing — labels show automatically"
+              ],
+              "correctIndices": [1],
+              "explanationMd": "`plt.legend()` reads the `label=` kwargs from prior plot calls and renders the legend.",
+              "difficulty": 1,
+              "tags": ["syntax"]
+            },
+            {
+              "type": "fill_blank",
+              "id": "mpl_m01_t01_e05",
+              "topicId": "mpl_m01_t01",
+              "templateMd": "Plot the loss curve:\n\n```python\nplt.{{1}}(epochs, loss)\n```",
+              "blanks": [
+                { "index": 1, "accepts": ["plot"], "caseSensitive": true }
+              ],
+              "explanationMd": "`plt.plot(x, y)` — the simplest line-plot call.",
+              "difficulty": 1,
+              "tags": ["syntax"]
+            },
+            {
+              "type": "fill_blank",
+              "id": "mpl_m01_t01_e06",
+              "topicId": "mpl_m01_t01",
+              "templateMd": "Add a title to the figure:\n\n```python\nplt.{{1}}('Run 47 — train loss')\n```",
+              "blanks": [
+                { "index": 1, "accepts": ["title"], "caseSensitive": true }
+              ],
+              "explanationMd": "`plt.title(...)` puts text above the figure.",
+              "difficulty": 1,
+              "tags": ["syntax"]
+            },
+            {
+              "type": "fill_blank",
+              "id": "mpl_m01_t01_e07",
+              "topicId": "mpl_m01_t01",
+              "templateMd": "Render dashed-line points colored terracotta:\n\n```python\nplt.plot(x, y, linestyle={{1}}, marker='o', color='#D2542A')\n```",
+              "blanks": [
+                { "index": 1, "accepts": ["'--'", "\"--\""], "caseSensitive": false }
+              ],
+              "explanationMd": "`linestyle='--'` for dashes. Quote style is normalized.",
+              "difficulty": 2,
+              "tags": ["syntax"]
+            },
+            {
+              "type": "type_line",
+              "id": "mpl_m01_t01_e08",
+              "topicId": "mpl_m01_t01",
+              "promptMd": "Type the canonical pyplot import line.",
+              "expected": "import matplotlib.pyplot as plt",
+              "normalizers": ["whitespace", "quote_style"],
+              "explanationMd": "Standard import; everyone uses `plt`.",
+              "difficulty": 1,
+              "tags": ["syntax"]
+            },
+            {
+              "type": "type_line",
+              "id": "mpl_m01_t01_e09",
+              "topicId": "mpl_m01_t01",
+              "promptMd": "Label the x-axis as `'epoch'`.",
+              "expected": "plt.xlabel('epoch')",
+              "normalizers": ["whitespace", "quote_style"],
+              "explanationMd": "`plt.xlabel('epoch')`. Quote style is normalized.",
+              "difficulty": 1,
+              "tags": ["syntax"]
+            },
+            {
+              "type": "numeric",
+              "id": "mpl_m01_t01_e10",
+              "topicId": "mpl_m01_t01",
+              "promptMd": "If you call `plt.plot([1,2,3,4], [10,20,30,40])`, how many data points are drawn?",
+              "expected": 4,
+              "tolerance": 0,
+              "explanationMd": "Each pair `(x[i], y[i])` is one data point. Lists have length 4.",
+              "difficulty": 1,
+              "tags": ["concept"]
+            }
+          ]
+        },
+        {
+          "id": "mpl_m01_t02",
+          "moduleId": "mpl_m01",
+          "sortOrder": 1,
+          "title": "Subplots & shared axes",
+          "estMinutes": 6,
+          "tags": ["matplotlib", "subplots"],
+          "conceptMarkdown": "**`fig, ax = plt.subplots(rows, cols)`** is the structured API: explicit figure + axes objects. Two real wins over the state-machine: (1) **multiple panels** via `axes[i, j]`, and (2) **shared axes** with `sharex=True` / `sharey=True` so visual comparison isn't fooled by mismatched scales. Use `ax.plot(...)`, `ax.set_xlabel(...)`, `ax.set_title(...)` — note the `set_` prefix on the methods.",
+          "useCaseMarkdown": "**AI safety, run comparison.** When comparing two model versions' loss curves, an unshared y-axis is a footgun: a model that did *worse* can look better simply because matplotlib auto-rescaled. `sharey=True` removes the trap.\n\n**AI safety, multi-metric panels.** A 2×2 panel of loss / gradient norm / refusal rate / harm-score-p95 over epochs gives you the whole safety story at a glance. Catching a gradient explosion two epochs before harm-score drift saved one team a rollback.",
+          "walkthroughBlocks": [
+            {
+              "type": "text",
+              "markdown": "One row, two columns of axes — and share the y-axis so the two runs are visually comparable."
+            },
+            {
+              "type": "code",
+              "code": "import matplotlib.pyplot as plt\n\nfig, axes = plt.subplots(1, 2, figsize=(10, 4), sharey=True)\n\naxes[0].plot(epochs, loss_v1)\naxes[0].set_title('v1')\naxes[0].set_xlabel('epoch')\naxes[0].set_ylabel('loss')\n\naxes[1].plot(epochs, loss_v2)\naxes[1].set_title('v2')\naxes[1].set_xlabel('epoch')\n\nfig.tight_layout()\nplt.show()",
+              "language": "python",
+              "lineAnnotations": {
+                "3": "`subplots(1, 2)` returns the figure plus a 1-D array of axes. `sharey=True` forces both panels onto the same y-scale.",
+                "5": "`axes[0]` is the left panel.",
+                "6": "Methods on `ax` use the `set_` prefix: `set_title`, `set_xlabel`, etc.",
+                "13": "`tight_layout()` prevents labels from overlapping."
+              }
+            },
+            {
+              "type": "table",
+              "columns": ["pyplot (state)", "axes (object)"],
+              "rows": [
+                ["plt.plot(x, y)", "ax.plot(x, y)"],
+                ["plt.title(s)", "ax.set_title(s)"],
+                ["plt.xlabel(s)", "ax.set_xlabel(s)"],
+                ["plt.legend()", "ax.legend()"]
+              ],
+              "caption": "Same operation, two APIs. Reach for the object API once you have more than one panel."
+            }
+          ],
+          "exercises": [
+            {
+              "type": "mcq",
+              "id": "mpl_m01_t02_e01",
+              "topicId": "mpl_m01_t02",
+              "promptMd": "What does `plt.subplots(1, 2)` return?",
+              "options": [
+                "Two figures",
+                "A figure and a 1-D array of two axes",
+                "A 2-D array of axes only",
+                "A list of plot objects"
+              ],
+              "correctIndices": [1],
+              "explanationMd": "`(fig, axes)`. With `(1, 2)`, axes is a 1-D ndarray of length 2 — `axes[0]`, `axes[1]`.",
+              "difficulty": 1,
+              "tags": ["syntax"]
+            },
+            {
+              "type": "mcq",
+              "id": "mpl_m01_t02_e02",
+              "topicId": "mpl_m01_t02",
+              "promptMd": "On an `Axes` object, which sets the title?",
+              "options": [
+                "`ax.title('hi')`",
+                "`ax.set_title('hi')`",
+                "`ax.title = 'hi'`",
+                "`plt.title('hi')`"
+              ],
+              "correctIndices": [1],
+              "explanationMd": "Object API uses `set_`-prefixed methods.",
+              "difficulty": 1,
+              "tags": ["syntax"]
+            },
+            {
+              "type": "mcq",
+              "id": "mpl_m01_t02_e03",
+              "topicId": "mpl_m01_t02",
+              "promptMd": "Why does `sharey=True` matter when comparing two safety runs side-by-side?",
+              "options": [
+                "It makes the figure render faster",
+                "Without it, matplotlib rescales each panel independently — a worse run can look better",
+                "It hides the y-axis label",
+                "It's only useful for log scales"
+              ],
+              "correctIndices": [1],
+              "explanationMd": "Auto-rescaling is the most common visual bug in run comparisons. Worse models that fit a small range can look identical to good ones; `sharey=True` removes the illusion.",
+              "difficulty": 3,
+              "tags": ["concept", "ai_safety"]
+            },
+            {
+              "type": "mcq",
+              "id": "mpl_m01_t02_e04",
+              "topicId": "mpl_m01_t02",
+              "promptMd": "Which call prevents axis labels from overlapping in a multi-panel figure?",
+              "options": [
+                "`plt.compact()`",
+                "`fig.tight_layout()`",
+                "`plt.no_overlap()`",
+                "`fig.fix()`"
+              ],
+              "correctIndices": [1],
+              "explanationMd": "`fig.tight_layout()` (or `plt.tight_layout()`) auto-spaces. Worth calling on every multi-panel figure.",
+              "difficulty": 1,
+              "tags": ["syntax"]
+            },
+            {
+              "type": "fill_blank",
+              "id": "mpl_m01_t02_e05",
+              "topicId": "mpl_m01_t02",
+              "templateMd": "Create a 1×2 grid of axes that share the y-axis:\n\n```python\nfig, axes = plt.subplots(1, 2, sharey={{1}})\n```",
+              "blanks": [
+                { "index": 1, "accepts": ["True"], "caseSensitive": true }
+              ],
+              "explanationMd": "`sharey=True` is what fixes the rescaling trap.",
+              "difficulty": 1,
+              "tags": ["syntax", "ai_safety"]
+            },
+            {
+              "type": "fill_blank",
+              "id": "mpl_m01_t02_e06",
+              "topicId": "mpl_m01_t02",
+              "templateMd": "Set the title of the left panel:\n\n```python\naxes[0].{{1}}('v1')\n```",
+              "blanks": [
+                { "index": 1, "accepts": ["set_title"], "caseSensitive": true }
+              ],
+              "explanationMd": "Object API: `set_title`. Easy to forget the `set_` prefix early on.",
+              "difficulty": 1,
+              "tags": ["syntax"]
+            },
+            {
+              "type": "fill_blank",
+              "id": "mpl_m01_t02_e07",
+              "topicId": "mpl_m01_t02",
+              "templateMd": "On a 2×2 grid, plot in the bottom-right cell:\n\n```python\naxes[{{1}}, {{2}}].plot(x, y)\n```",
+              "blanks": [
+                { "index": 1, "accepts": ["1"], "caseSensitive": false },
+                { "index": 2, "accepts": ["1"], "caseSensitive": false }
+              ],
+              "explanationMd": "0-indexed: `[row, col]`. Bottom-right of a 2×2 is `[1, 1]`.",
+              "difficulty": 2,
+              "tags": ["syntax"]
+            },
+            {
+              "type": "type_line",
+              "id": "mpl_m01_t02_e08",
+              "topicId": "mpl_m01_t02",
+              "promptMd": "Create a `1×2` grid of axes (no shared axes), and capture them as `fig, axes`.",
+              "expected": "fig, axes = plt.subplots(1, 2)",
+              "normalizers": ["whitespace", "quote_style"],
+              "explanationMd": "Tuple unpacking + `plt.subplots(1, 2)`.",
+              "difficulty": 2,
+              "tags": ["syntax"]
+            },
+            {
+              "type": "type_line",
+              "id": "mpl_m01_t02_e09",
+              "topicId": "mpl_m01_t02",
+              "promptMd": "On the right panel of a 1×2 grid, set the x-axis label to `'epoch'`.",
+              "expected": "axes[1].set_xlabel('epoch')",
+              "normalizers": ["whitespace", "quote_style"],
+              "explanationMd": "Right panel = index 1; `set_xlabel`.",
+              "difficulty": 2,
+              "tags": ["syntax"]
+            },
+            {
+              "type": "numeric",
+              "id": "mpl_m01_t02_e10",
+              "topicId": "mpl_m01_t02",
+              "promptMd": "How many subplot cells does `plt.subplots(3, 4)` produce?",
+              "expected": 12,
+              "tolerance": 0,
+              "explanationMd": "rows × cols = 3 × 4 = 12.",
+              "difficulty": 1,
+              "tags": ["concept"]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

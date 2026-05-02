@@ -1,0 +1,349 @@
+{
+  "domain": {
+    "id": "dom_diff_calc",
+    "slug": "differential_calculus",
+    "name": "Differential Calculus",
+    "blurb": "Slopes, gradients, and the geometry of optimization — the math that drives every training step.",
+    "accentColor": "#D2542A",
+    "iconKey": "function",
+    "sortOrder": 3
+  },
+  "modules": [
+    {
+      "id": "dc_m01",
+      "domainId": "dom_diff_calc",
+      "sortOrder": 0,
+      "title": "Gradients & Loss",
+      "blurb": "From single-variable derivatives to the gradient that drives every training step.",
+      "prerequisiteIds": [],
+      "topics": [
+        {
+          "id": "dc_m01_t01",
+          "moduleId": "dc_m01",
+          "sortOrder": 0,
+          "title": "Derivative as slope",
+          "estMinutes": 5,
+          "tags": ["calculus", "derivative"],
+          "conceptMarkdown": "The **derivative** of $f$ at $x$ is the *slope of the tangent line* — the limit of the secant slope as the gap shrinks to zero:\n\n$$f'(x) = \\lim_{h \\to 0} \\frac{f(x + h) - f(x)}{h}$$\n\nFor everyday work you only need a handful of rules:\n\n- **Power:** $\\frac{d}{dx} x^n = n x^{n-1}$\n- **Sum:** $(f + g)' = f' + g'$\n- **Constant multiple:** $(c f)' = c f'$\n- **Chain:** $(f \\circ g)'(x) = f'(g(x)) \\cdot g'(x)$",
+          "useCaseMarkdown": "**AI safety, training stability.** A loss function $L(w)$ has a derivative $L'(w)$ — the slope at the current weight. Optimizers step in the direction of the *negative* derivative. Big slopes mean big steps; if a step overshoots a sharp minimum, training oscillates or diverges, and the resulting model is often miscalibrated.\n\n**AI safety, smooth losses.** Many safety-relevant losses (calibration, refusal-rate match) are designed to be *smooth* (i.e. differentiable everywhere) precisely so we can compute reliable gradients and converge to stable minima.",
+          "walkthroughBlocks": [
+            {
+              "type": "math",
+              "latex": "f(x) = x^2 \\quad\\Longrightarrow\\quad f'(x) = 2x",
+              "caption": "Power rule applied to a quadratic loss surface."
+            },
+            {
+              "type": "math",
+              "latex": "L(w) = (w - 3)^2 \\implies L'(w) = 2(w - 3)",
+              "caption": "Squared error around target 3 — slope is zero at the minimum w = 3."
+            },
+            {
+              "type": "text",
+              "markdown": "**Worked numeric example.** At $w = 5$, $L'(5) = 2(5 - 3) = 4$. So gradient descent with learning rate $\\eta = 0.1$ updates:\n\n$$w \\leftarrow w - \\eta \\cdot L'(w) = 5 - 0.1 \\cdot 4 = 4.6$$\n\nA single step nudges $w$ from 5 toward 3 — the right direction."
+            },
+            {
+              "type": "code",
+              "code": "def L(w):\n    return (w - 3) ** 2\n\ndef L_prime(w):\n    return 2 * (w - 3)\n\nw = 5.0\neta = 0.1\nfor _ in range(20):\n    w -= eta * L_prime(w)\nprint(round(w, 4))   # ~3.0231 — converging to 3",
+              "language": "python",
+              "lineAnnotations": {
+                "5": "Closed-form derivative for a known loss. Real models use autograd, but the math is the same.",
+                "9": "Standard descent step: subtract η × slope. Sign matters."
+              }
+            }
+          ],
+          "exercises": [
+            {
+              "type": "mcq",
+              "id": "dc_m01_t01_e01",
+              "topicId": "dc_m01_t01",
+              "promptMd": "What is $\\frac{d}{dx}(x^3)$?",
+              "options": ["$x^2$", "$3x^2$", "$3x$", "$x^4 / 4$"],
+              "correctIndices": [1],
+              "explanationMd": "Power rule: $\\frac{d}{dx} x^n = n x^{n-1}$, so $\\frac{d}{dx} x^3 = 3 x^2$.",
+              "difficulty": 1,
+              "tags": ["concept"]
+            },
+            {
+              "type": "mcq",
+              "id": "dc_m01_t01_e02",
+              "topicId": "dc_m01_t01",
+              "promptMd": "What is $\\frac{d}{dx}(5x^2 + 7)$?",
+              "options": ["$10x$", "$10x + 7$", "$5x + 7$", "$2x$"],
+              "correctIndices": [0],
+              "explanationMd": "Sum rule + constant: derivative of $5x^2$ is $10x$; derivative of constant $7$ is 0.",
+              "difficulty": 1,
+              "tags": ["concept"]
+            },
+            {
+              "type": "mcq",
+              "id": "dc_m01_t01_e03",
+              "topicId": "dc_m01_t01",
+              "promptMd": "Why does a *smooth* (differentiable) loss matter for safety-relevant fine-tuning?",
+              "options": [
+                "Smooth losses are required by Python",
+                "Differentiability gives a well-defined gradient at every point — optimizers can converge predictably without zig-zagging at sharp kinks",
+                "They make training faster",
+                "They prevent overfitting"
+              ],
+              "correctIndices": [1],
+              "explanationMd": "Sharp non-differentiable losses can produce unstable training trajectories that land at miscalibrated minima — a known failure mode for safety-critical fine-tuning.",
+              "difficulty": 2,
+              "tags": ["concept", "ai_safety"]
+            },
+            {
+              "type": "mcq",
+              "id": "dc_m01_t01_e04",
+              "topicId": "dc_m01_t01",
+              "promptMd": "At a local minimum of a differentiable loss, what is the slope?",
+              "options": ["Maximum", "Zero", "Negative", "Undefined"],
+              "correctIndices": [1],
+              "explanationMd": "The tangent is horizontal at minima (and maxima, and saddle points). Gradient descent stops moving when the slope hits zero.",
+              "difficulty": 1,
+              "tags": ["concept"]
+            },
+            {
+              "type": "mcq",
+              "id": "dc_m01_t01_e05",
+              "topicId": "dc_m01_t01",
+              "promptMd": "Chain rule: $\\frac{d}{dx} f(g(x)) = ?$",
+              "options": [
+                "$f'(x) \\cdot g'(x)$",
+                "$f'(g(x)) \\cdot g'(x)$",
+                "$f(x) \\cdot g'(x)$",
+                "$f'(g'(x))$"
+              ],
+              "correctIndices": [1],
+              "explanationMd": "Outer derivative evaluated at the inner, times derivative of inner. Backprop is just chain rule applied across the layers.",
+              "difficulty": 2,
+              "tags": ["concept"]
+            },
+            {
+              "type": "fill_blank",
+              "id": "dc_m01_t01_e06",
+              "topicId": "dc_m01_t01",
+              "templateMd": "A gradient-descent step with learning rate η:\n\n$$w \\leftarrow w {{1}} \\eta \\cdot L'(w)$$",
+              "blanks": [
+                { "index": 1, "accepts": ["-", "−"], "caseSensitive": false }
+              ],
+              "explanationMd": "Subtract η × slope. The minus sign moves *against* the gradient, which is the descent direction.",
+              "difficulty": 1,
+              "tags": ["concept", "syntax"]
+            },
+            {
+              "type": "fill_blank",
+              "id": "dc_m01_t01_e07",
+              "topicId": "dc_m01_t01",
+              "templateMd": "Derivative of $L(w) = (w - 3)^2$ is:\n\n$$L'(w) = {{1}} \\cdot (w - 3)$$",
+              "blanks": [
+                { "index": 1, "accepts": ["2"], "caseSensitive": false }
+              ],
+              "explanationMd": "Chain rule: outer power-2 → 2(w − 3); inner derivative is 1.",
+              "difficulty": 2,
+              "tags": ["concept"]
+            },
+            {
+              "type": "type_line",
+              "id": "dc_m01_t01_e08",
+              "topicId": "dc_m01_t01",
+              "promptMd": "In Python, write the closed-form derivative of $L(w) = (w - 3)^2$ as a one-line `return` statement (assume signature `def L_prime(w):`).",
+              "expected": "return 2 * (w - 3)",
+              "normalizers": ["whitespace", "quote_style"],
+              "explanationMd": "`return 2 * (w - 3)` — operator and parentheses required.",
+              "difficulty": 2,
+              "tags": ["syntax"]
+            },
+            {
+              "type": "numeric",
+              "id": "dc_m01_t01_e09",
+              "topicId": "dc_m01_t01",
+              "promptMd": "Evaluate $L'(w) = 2(w - 3)$ at $w = 5$.",
+              "expected": 4,
+              "tolerance": 0.001,
+              "explanationMd": "$2 (5 - 3) = 4$.",
+              "difficulty": 1,
+              "tags": ["concept"]
+            },
+            {
+              "type": "numeric",
+              "id": "dc_m01_t01_e10",
+              "topicId": "dc_m01_t01",
+              "promptMd": "Starting at $w = 5$ with $\\eta = 0.1$, what is $w$ after **one** gradient-descent step on $L(w) = (w-3)^2$?",
+              "expected": 4.6,
+              "tolerance": 0.001,
+              "explanationMd": "$w = 5 - 0.1 \\cdot 4 = 4.6$. Closer to the minimum at 3.",
+              "difficulty": 2,
+              "tags": ["concept"]
+            }
+          ]
+        },
+        {
+          "id": "dc_m01_t02",
+          "moduleId": "dc_m01",
+          "sortOrder": 1,
+          "title": "Partial derivatives & the gradient",
+          "estMinutes": 6,
+          "tags": ["calculus", "gradient"],
+          "conceptMarkdown": "When a loss depends on **many** weights, the slope splits per-coordinate. The **partial derivative** $\\partial L / \\partial w_i$ is the slope when *only* $w_i$ varies and all other coordinates are held fixed.\n\nStacking the partials gives the **gradient**:\n\n$$\\nabla L = \\left(\\frac{\\partial L}{\\partial w_1},\\, \\dots,\\, \\frac{\\partial L}{\\partial w_n}\\right)$$\n\nThe gradient points in the direction of *steepest increase*. Optimizers step in $-\\nabla L$ — steepest descent. The L2 norm $\\|\\nabla L\\|$ measures how strong the update would be.",
+          "useCaseMarkdown": "**AI safety, gradient-norm monitoring.** $\\|\\nabla L\\|$ over time is one of the most reliable early-warning signals during training. A sudden spike (gradient explosion) almost always precedes miscalibration or unsafe behavior; a collapse to zero indicates a stuck/dead model.\n\n**AI safety, gradient clipping.** Clipping $\\|\\nabla\\|$ to a max norm keeps training stable. Removing the clip is a frequent root cause when previously-aligned models suddenly produce unsafe outputs after a fine-tune.",
+          "walkthroughBlocks": [
+            {
+              "type": "math",
+              "latex": "L(w_1, w_2) = w_1^2 + 3 w_2^2",
+              "caption": "A simple two-weight loss."
+            },
+            {
+              "type": "math",
+              "latex": "\\frac{\\partial L}{\\partial w_1} = 2 w_1, \\qquad \\frac{\\partial L}{\\partial w_2} = 6 w_2"
+            },
+            {
+              "type": "math",
+              "latex": "\\nabla L = (2 w_1,\\ 6 w_2)"
+            },
+            {
+              "type": "text",
+              "markdown": "**Worked numeric example.** At $(w_1, w_2) = (1, 2)$:\n\n$$\\nabla L = (2, 12), \\qquad \\|\\nabla L\\|_2 = \\sqrt{4 + 144} = \\sqrt{148} \\approx 12.17$$\n\nGradient norm 12 is large for this scale — clip to (say) 5 before stepping if you want stability."
+            },
+            {
+              "type": "code",
+              "code": "import numpy as np\n\ndef grad(w):\n    return np.array([2 * w[0], 6 * w[1]])\n\nw = np.array([1.0, 2.0])\ng = grad(w)            # [2, 12]\nnp.linalg.norm(g)      # ≈ 12.17\n\n# clip-by-norm if too large\nMAX = 5.0\nnorm = np.linalg.norm(g)\nif norm > MAX:\n    g = g * (MAX / norm)\n# now |g| == 5, direction unchanged",
+              "language": "python",
+              "lineAnnotations": {
+                "3": "Closed-form gradient. Autograd does this automatically in real models.",
+                "11": "Clip-by-global-norm: scale the whole vector, preserving direction."
+              }
+            }
+          ],
+          "exercises": [
+            {
+              "type": "mcq",
+              "id": "dc_m01_t02_e01",
+              "topicId": "dc_m01_t02",
+              "promptMd": "What is $\\frac{\\partial}{\\partial w_1}(w_1^2 + 3 w_2^2)$?",
+              "options": ["$2 w_1$", "$2 w_1 + 6 w_2$", "$3 w_2^2$", "$w_1$"],
+              "correctIndices": [0],
+              "explanationMd": "Treat $w_2$ as a constant; only $w_1^2$ contributes → $2 w_1$.",
+              "difficulty": 1,
+              "tags": ["concept"]
+            },
+            {
+              "type": "mcq",
+              "id": "dc_m01_t02_e02",
+              "topicId": "dc_m01_t02",
+              "promptMd": "The gradient $\\nabla L$ points in which direction?",
+              "options": [
+                "Steepest increase of $L$",
+                "Steepest decrease of $L$",
+                "A direction tangent to a level set",
+                "Always toward the origin"
+              ],
+              "correctIndices": [0],
+              "explanationMd": "Increase. That's why descent steps go in $-\\nabla L$.",
+              "difficulty": 1,
+              "tags": ["concept"]
+            },
+            {
+              "type": "mcq",
+              "id": "dc_m01_t02_e03",
+              "topicId": "dc_m01_t02",
+              "promptMd": "During fine-tuning of a safety-aligned model, $\\|\\nabla\\|$ jumps from 0.5 to 280 in a single step. Best response?",
+              "options": [
+                "Continue — large gradients learn faster",
+                "Pause / clip — gradient explosion strongly correlates with miscalibration and post-training safety regressions",
+                "Switch to L1 regularization",
+                "Decrease the model size"
+              ],
+              "correctIndices": [1],
+              "explanationMd": "Sudden gradient spikes mid-training are a red flag: at minimum clip-by-norm, and consider lowering the LR or rolling back the step.",
+              "difficulty": 3,
+              "tags": ["concept", "ai_safety"]
+            },
+            {
+              "type": "mcq",
+              "id": "dc_m01_t02_e04",
+              "topicId": "dc_m01_t02",
+              "promptMd": "What does gradient *clip-by-norm* preserve?",
+              "options": [
+                "Magnitude",
+                "Direction",
+                "Both magnitude and direction",
+                "Neither"
+              ],
+              "correctIndices": [1],
+              "explanationMd": "It scales the whole vector down, keeping its direction. The point is to take a smaller step in the same direction.",
+              "difficulty": 2,
+              "tags": ["concept", "ai_safety"]
+            },
+            {
+              "type": "mcq",
+              "id": "dc_m01_t02_e05",
+              "topicId": "dc_m01_t02",
+              "promptMd": "A loss $L$ depends on 175 billion weights. How many components does $\\nabla L$ have?",
+              "options": ["1", "175 billion", "$175 \\text{B}^2$", "Depends on the data"],
+              "correctIndices": [1],
+              "explanationMd": "One partial per weight. The gradient lives in the same space as the parameters.",
+              "difficulty": 1,
+              "tags": ["concept"]
+            },
+            {
+              "type": "fill_blank",
+              "id": "dc_m01_t02_e06",
+              "topicId": "dc_m01_t02",
+              "templateMd": "A gradient-descent step in many dimensions:\n\n$$\\mathbf{w} \\leftarrow \\mathbf{w} - \\eta \\cdot {{1}} L$$",
+              "blanks": [
+                { "index": 1, "accepts": ["\\nabla", "∇"], "caseSensitive": false }
+              ],
+              "explanationMd": "$\\nabla L$ is the gradient. Same shape as $\\mathbf{w}$.",
+              "difficulty": 2,
+              "tags": ["concept"]
+            },
+            {
+              "type": "fill_blank",
+              "id": "dc_m01_t02_e07",
+              "topicId": "dc_m01_t02",
+              "templateMd": "Clip-by-global-norm in NumPy (multiplier form):\n\n```python\nif norm > MAX:\n    g = g * (MAX / {{1}})\n```",
+              "blanks": [
+                { "index": 1, "accepts": ["norm"], "caseSensitive": false }
+              ],
+              "explanationMd": "Scale by `MAX / norm` so the new L2 length equals MAX, direction unchanged.",
+              "difficulty": 2,
+              "tags": ["syntax", "ai_safety"]
+            },
+            {
+              "type": "type_line",
+              "id": "dc_m01_t02_e08",
+              "topicId": "dc_m01_t02",
+              "promptMd": "Compute the gradient L2 norm of array `g` and assign to `norm`.",
+              "expected": "norm = np.linalg.norm(g)",
+              "normalizers": ["whitespace", "quote_style"],
+              "explanationMd": "`np.linalg.norm(g)` defaults to L2 — the standard for clipping.",
+              "difficulty": 2,
+              "tags": ["syntax", "ai_safety"]
+            },
+            {
+              "type": "numeric",
+              "id": "dc_m01_t02_e09",
+              "topicId": "dc_m01_t02",
+              "promptMd": "Given $L(w_1, w_2) = w_1^2 + 3 w_2^2$, evaluate $\\partial L / \\partial w_2$ at $(w_1, w_2) = (1, 2)$.",
+              "expected": 12,
+              "tolerance": 0.001,
+              "explanationMd": "$\\partial L / \\partial w_2 = 6 w_2 = 6 \\cdot 2 = 12$.",
+              "difficulty": 2,
+              "tags": ["concept"]
+            },
+            {
+              "type": "numeric",
+              "id": "dc_m01_t02_e10",
+              "topicId": "dc_m01_t02",
+              "promptMd": "If $\\nabla L = (3, 4)$, what is $\\|\\nabla L\\|_2$?",
+              "expected": 5.0,
+              "tolerance": 0.001,
+              "explanationMd": "$\\sqrt{9 + 16} = 5$. Same Pythagoras you used in the LA module.",
+              "difficulty": 1,
+              "tags": ["concept"]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

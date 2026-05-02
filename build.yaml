@@ -1,0 +1,13 @@
+# Builder config for codegen.
+#
+# explicit_to_json: nested freezed models (Domain inside ContentBundle,
+# WalkthroughBlock inside Topic, etc.) get their own .toJson() called when
+# serialized — without this, json_serializable embeds the object directly and
+# round-trip fromJson(toJson(x)) fails on the nested cast.
+
+targets:
+  $default:
+    builders:
+      json_serializable:
+        options:
+          explicit_to_json: true

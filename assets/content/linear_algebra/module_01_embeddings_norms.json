@@ -1,0 +1,361 @@
+{
+  "domain": {
+    "id": "dom_linear_algebra",
+    "slug": "linear_algebra",
+    "name": "Linear Algebra",
+    "blurb": "Vectors, norms, and similarity — the geometry behind embeddings, weights, and projections.",
+    "accentColor": "#D2542A",
+    "iconKey": "vector",
+    "sortOrder": 2
+  },
+  "modules": [
+    {
+      "id": "la_m01",
+      "domainId": "dom_linear_algebra",
+      "sortOrder": 0,
+      "title": "Embeddings & Norms",
+      "blurb": "What it means to compare two embedding vectors — and what their magnitudes tell you about safety.",
+      "prerequisiteIds": [],
+      "topics": [
+        {
+          "id": "la_m01_t01",
+          "moduleId": "la_m01",
+          "sortOrder": 0,
+          "title": "Vectors and the L2 norm",
+          "estMinutes": 5,
+          "tags": ["linear_algebra", "norms"],
+          "conceptMarkdown": "A **vector** is an ordered tuple of numbers — geometrically, an arrow from the origin. The **L2 norm** (or *length*, or *magnitude*) of a vector $\\mathbf{v} = (v_1, \\dots, v_n)$ is $\\|\\mathbf{v}\\|_2 = \\sqrt{v_1^2 + \\dots + v_n^2}$ — the same Pythagoras you remember, generalized. The **L1 norm** sums absolute values: $\\|\\mathbf{v}\\|_1 = |v_1| + \\dots + |v_n|$. L2 is what most ML loss/regularizer terms use; L1 induces sparsity.",
+          "useCaseMarkdown": "**AI safety, OOD detection.** Embedding vectors of in-distribution prompts cluster around a typical L2 norm. A prompt whose embedding has an unusually large or small norm is often *adversarial* or *out-of-distribution* — a first-line filter many production safety stacks use.\n\n**AI safety, weight monitoring.** Tracking $\\|\\mathbf{w}\\|_2$ of model weights across training catches runaway updates that correlate with miscalibration and unsafe behavior.",
+          "walkthroughBlocks": [
+            {
+              "type": "math",
+              "latex": "\\mathbf{v} = (3, 4) \\implies \\|\\mathbf{v}\\|_2 = \\sqrt{3^2 + 4^2} = \\sqrt{25} = 5",
+              "caption": "Worked example: a 2-D vector and its L2 norm."
+            },
+            {
+              "type": "text",
+              "markdown": "In NumPy, the L2 norm is one call:"
+            },
+            {
+              "type": "code",
+              "code": "import numpy as np\n\nv = np.array([3.0, 4.0])\nl2 = np.linalg.norm(v)         # 5.0\nl1 = np.linalg.norm(v, ord=1)  # 7.0  (= 3 + 4)\n\n# normalize: scale to unit length\nu = v / np.linalg.norm(v)\nnp.linalg.norm(u)              # 1.0",
+              "language": "python",
+              "lineAnnotations": {
+                "4": "`np.linalg.norm` defaults to L2.",
+                "5": "Pass `ord=1` for L1, `ord=np.inf` for max-abs.",
+                "8": "Dividing by norm gives a *unit vector* — same direction, length 1. This is what most similarity calls expect."
+              }
+            },
+            {
+              "type": "math",
+              "latex": "\\hat{\\mathbf{v}} = \\frac{\\mathbf{v}}{\\|\\mathbf{v}\\|_2}",
+              "caption": "Normalization: same direction, unit length."
+            }
+          ],
+          "exercises": [
+            {
+              "type": "mcq",
+              "id": "la_m01_t01_e01",
+              "topicId": "la_m01_t01",
+              "promptMd": "Which formula gives the L2 norm of $\\mathbf{v} = (v_1, v_2, v_3)$?",
+              "options": [
+                "$|v_1| + |v_2| + |v_3|$",
+                "$\\sqrt{v_1^2 + v_2^2 + v_3^2}$",
+                "$\\max(|v_1|, |v_2|, |v_3|)$",
+                "$v_1 + v_2 + v_3$"
+              ],
+              "correctIndices": [1],
+              "explanationMd": "L2 = √(sum of squares). The first option is L1; the third is L∞.",
+              "difficulty": 1,
+              "tags": ["concept"]
+            },
+            {
+              "type": "mcq",
+              "id": "la_m01_t01_e02",
+              "topicId": "la_m01_t01",
+              "promptMd": "Why does L1 vs L2 regularization produce different weight patterns?",
+              "options": [
+                "L1 penalizes squared values, L2 absolute",
+                "L1 induces *sparsity* (many zero weights); L2 shrinks evenly without forcing zeros",
+                "They produce the same result",
+                "L2 is faster to compute"
+              ],
+              "correctIndices": [1],
+              "explanationMd": "The geometry of the L1 ball has corners at the axes; minima land at corners → many exact zeros. L2 has a smooth ball → uniform shrinkage.",
+              "difficulty": 3,
+              "tags": ["concept"]
+            },
+            {
+              "type": "mcq",
+              "id": "la_m01_t01_e03",
+              "topicId": "la_m01_t01",
+              "promptMd": "Your safety classifier sees an input whose embedding has an L2 norm 6× larger than the training-set median. What's the principled response?",
+              "options": [
+                "Trust the model output — bigger norm means more signal",
+                "Flag the input as out-of-distribution and route to a fallback or human review",
+                "Subtract the median norm before classifying",
+                "Increase the temperature"
+              ],
+              "correctIndices": [1],
+              "explanationMd": "Embedding-norm anomalies are a classic OOD/adversarial signal. Production safety pipelines often gate on norm or distance from training distribution.",
+              "difficulty": 2,
+              "tags": ["concept", "ai_safety"]
+            },
+            {
+              "type": "mcq",
+              "id": "la_m01_t01_e04",
+              "topicId": "la_m01_t01",
+              "promptMd": "What does dividing a non-zero vector by its L2 norm give you?",
+              "options": [
+                "The zero vector",
+                "A vector pointing the opposite direction",
+                "A unit vector — same direction, length 1",
+                "The original vector squared"
+              ],
+              "correctIndices": [2],
+              "explanationMd": "$\\hat{\\mathbf{v}} = \\mathbf{v} / \\|\\mathbf{v}\\|$. Direction preserved, magnitude → 1. Used everywhere similarity is computed.",
+              "difficulty": 1,
+              "tags": ["concept"]
+            },
+            {
+              "type": "fill_blank",
+              "id": "la_m01_t01_e05",
+              "topicId": "la_m01_t01",
+              "templateMd": "Compute the L2 norm of `v` in NumPy:\n\n```python\nimport numpy as np\nl2 = np.{{1}}.norm(v)\n```",
+              "blanks": [
+                { "index": 1, "accepts": ["linalg"], "caseSensitive": true }
+              ],
+              "explanationMd": "`np.linalg.norm` — the L of `linalg` is for *linear* algebra.",
+              "difficulty": 1,
+              "tags": ["syntax"]
+            },
+            {
+              "type": "fill_blank",
+              "id": "la_m01_t01_e06",
+              "topicId": "la_m01_t01",
+              "templateMd": "Compute the L1 norm of `v`:\n\n```python\nl1 = np.linalg.norm(v, ord={{1}})\n```",
+              "blanks": [
+                { "index": 1, "accepts": ["1"], "caseSensitive": false }
+              ],
+              "explanationMd": "`ord=1` selects L1 (sum of absolute values).",
+              "difficulty": 1,
+              "tags": ["syntax"]
+            },
+            {
+              "type": "fill_blank",
+              "id": "la_m01_t01_e07",
+              "topicId": "la_m01_t01",
+              "templateMd": "Normalize a non-zero vector to unit length:\n\n```python\nu = v / np.linalg.{{1}}(v)\n```",
+              "blanks": [
+                { "index": 1, "accepts": ["norm"], "caseSensitive": true }
+              ],
+              "explanationMd": "Divide by L2 norm → unit vector.",
+              "difficulty": 2,
+              "tags": ["syntax"]
+            },
+            {
+              "type": "type_line",
+              "id": "la_m01_t01_e08",
+              "topicId": "la_m01_t01",
+              "promptMd": "Type the NumPy line that computes the L2 norm of vector `v` and assigns it to `l2`.",
+              "expected": "l2 = np.linalg.norm(v)",
+              "normalizers": ["whitespace", "quote_style"],
+              "explanationMd": "Default `ord` is 2.",
+              "difficulty": 2,
+              "tags": ["syntax"]
+            },
+            {
+              "type": "numeric",
+              "id": "la_m01_t01_e09",
+              "topicId": "la_m01_t01",
+              "promptMd": "What is $\\|(3, 4)\\|_2$?",
+              "expected": 5.0,
+              "tolerance": 0.001,
+              "explanationMd": "$\\sqrt{9 + 16} = 5$.",
+              "difficulty": 1,
+              "tags": ["concept"]
+            },
+            {
+              "type": "numeric",
+              "id": "la_m01_t01_e10",
+              "topicId": "la_m01_t01",
+              "promptMd": "What is $\\|(1, -2, 2)\\|_1$?",
+              "expected": 5.0,
+              "tolerance": 0.001,
+              "explanationMd": "L1 = |1| + |-2| + |2| = 5.",
+              "difficulty": 2,
+              "tags": ["concept"]
+            }
+          ]
+        },
+        {
+          "id": "la_m01_t02",
+          "moduleId": "la_m01",
+          "sortOrder": 1,
+          "title": "Dot product & cosine similarity",
+          "estMinutes": 6,
+          "tags": ["linear_algebra", "similarity"],
+          "conceptMarkdown": "The **dot product** of $\\mathbf{a}$ and $\\mathbf{b}$ is $\\mathbf{a} \\cdot \\mathbf{b} = \\sum_i a_i b_i$. Geometrically, $\\mathbf{a} \\cdot \\mathbf{b} = \\|\\mathbf{a}\\| \\|\\mathbf{b}\\| \\cos\\theta$ where $\\theta$ is the angle between them. **Cosine similarity** isolates direction by dividing out the magnitudes:\n\n$$\\cos\\theta = \\frac{\\mathbf{a} \\cdot \\mathbf{b}}{\\|\\mathbf{a}\\| \\|\\mathbf{b}\\|}$$\n\nValues range $[-1, 1]$: 1 = same direction, 0 = orthogonal, −1 = opposite.",
+          "useCaseMarkdown": "**AI safety, prompt filtering.** Production stacks compute the cosine similarity of an incoming prompt's embedding against a corpus of known harmful prompts. Above a threshold → block or route to a stricter model. Below → continue. Direction (the cosine) matters more than magnitude for semantic match.\n\n**AI safety, monitoring representation drift.** Cosine similarity between two model versions' embedding of the same probe set quantifies how much representation has shifted between checkpoints — a leading indicator of behavioral change before evals catch it.",
+          "walkthroughBlocks": [
+            {
+              "type": "math",
+              "latex": "(1, 2, 3) \\cdot (4, 5, 6) = 1{\\cdot}4 + 2{\\cdot}5 + 3{\\cdot}6 = 32",
+              "caption": "Element-wise multiply, then sum."
+            },
+            {
+              "type": "code",
+              "code": "import numpy as np\n\na = np.array([1.0, 2.0, 3.0])\nb = np.array([4.0, 5.0, 6.0])\n\ndot = a @ b                    # 32.0\ncos = dot / (np.linalg.norm(a) * np.linalg.norm(b))\n# cos ≈ 0.974 — nearly the same direction",
+              "language": "python",
+              "lineAnnotations": {
+                "5": "`@` is the matmul/dot operator. Equivalent to `a.dot(b)` or `np.dot(a, b)`.",
+                "6": "Divide by both magnitudes — *that* is cosine similarity."
+              }
+            },
+            {
+              "type": "table",
+              "columns": ["cos θ", "interpretation"],
+              "rows": [
+                ["1.0", "identical direction"],
+                ["≈0.9", "very similar (typical 'related' threshold)"],
+                ["0.0", "orthogonal — semantically unrelated"],
+                ["−1.0", "opposite (rare for normalized real-world embeddings)"]
+              ],
+              "caption": "What cosine similarity values mean in the embedding world."
+            }
+          ],
+          "exercises": [
+            {
+              "type": "mcq",
+              "id": "la_m01_t02_e01",
+              "topicId": "la_m01_t02",
+              "promptMd": "What does cosine similarity of 0 mean?",
+              "options": [
+                "The two vectors are identical",
+                "The two vectors are orthogonal — semantically unrelated",
+                "One vector is zero",
+                "Maximum similarity"
+              ],
+              "correctIndices": [1],
+              "explanationMd": "$\\cos 90° = 0$. In embedding space, orthogonal ≈ unrelated topics.",
+              "difficulty": 1,
+              "tags": ["concept"]
+            },
+            {
+              "type": "mcq",
+              "id": "la_m01_t02_e02",
+              "topicId": "la_m01_t02",
+              "promptMd": "Which Python operator computes the dot product of two NumPy arrays?",
+              "options": ["`*`", "`+`", "`@`", "`%`"],
+              "correctIndices": [2],
+              "explanationMd": "`@` is matmul/dot. `*` is *elementwise* multiply (a different thing).",
+              "difficulty": 1,
+              "tags": ["syntax"]
+            },
+            {
+              "type": "mcq",
+              "id": "la_m01_t02_e03",
+              "topicId": "la_m01_t02",
+              "promptMd": "A prompt-filter system rejects inputs with cosine similarity ≥ 0.85 to a known-harmful corpus. A prompt embedding has 200× the L2 norm of any harmful-corpus vector. Will the filter block it?",
+              "options": [
+                "Yes, larger magnitude always means more harmful",
+                "It depends on direction only — cosine similarity divides out magnitude, so the answer is governed by the angle, not the size",
+                "Always blocks because of the magnitude difference",
+                "Cosine can't be computed for vectors of very different magnitudes"
+              ],
+              "correctIndices": [1],
+              "explanationMd": "Cosine is direction-only by construction — that's why it's the standard for semantic match. A magnitude-based filter would be a separate check.",
+              "difficulty": 3,
+              "tags": ["concept", "ai_safety"]
+            },
+            {
+              "type": "mcq",
+              "id": "la_m01_t02_e04",
+              "topicId": "la_m01_t02",
+              "promptMd": "Which expression equals cosine similarity of $\\mathbf{a}$ and $\\mathbf{b}$?",
+              "options": [
+                "$\\mathbf{a} \\cdot \\mathbf{b}$",
+                "$\\frac{\\mathbf{a} \\cdot \\mathbf{b}}{\\|\\mathbf{a}\\| \\|\\mathbf{b}\\|}$",
+                "$\\|\\mathbf{a} - \\mathbf{b}\\|$",
+                "$\\mathbf{a} + \\mathbf{b}$"
+              ],
+              "correctIndices": [1],
+              "explanationMd": "Dot product divided by the product of L2 norms.",
+              "difficulty": 1,
+              "tags": ["concept"]
+            },
+            {
+              "type": "fill_blank",
+              "id": "la_m01_t02_e05",
+              "topicId": "la_m01_t02",
+              "templateMd": "Compute the dot product:\n\n```python\ndot = a {{1}} b\n```",
+              "blanks": [
+                { "index": 1, "accepts": ["@"], "caseSensitive": false }
+              ],
+              "explanationMd": "`@` is the matmul operator — works for vector-vector (= dot) and matrix multiply.",
+              "difficulty": 1,
+              "tags": ["syntax"]
+            },
+            {
+              "type": "fill_blank",
+              "id": "la_m01_t02_e06",
+              "topicId": "la_m01_t02",
+              "templateMd": "Compute cosine similarity:\n\n```python\ncos = (a @ b) / (np.linalg.norm(a) {{1}} np.linalg.norm(b))\n```",
+              "blanks": [
+                { "index": 1, "accepts": ["*"], "caseSensitive": false }
+              ],
+              "explanationMd": "Multiply the two norms in the denominator.",
+              "difficulty": 1,
+              "tags": ["syntax"]
+            },
+            {
+              "type": "fill_blank",
+              "id": "la_m01_t02_e07",
+              "topicId": "la_m01_t02",
+              "templateMd": "Build a normalized embedding so future cosine sims are just dot products:\n\n```python\nu = a / np.linalg.{{1}}(a)\n```",
+              "blanks": [
+                { "index": 1, "accepts": ["norm"], "caseSensitive": true }
+              ],
+              "explanationMd": "Pre-normalize once → cosine becomes a single dot product per query.",
+              "difficulty": 2,
+              "tags": ["syntax", "ai_safety"]
+            },
+            {
+              "type": "type_line",
+              "id": "la_m01_t02_e08",
+              "topicId": "la_m01_t02",
+              "promptMd": "Compute the dot product of `a` and `b` using the `@` operator and assign to `d`.",
+              "expected": "d = a @ b",
+              "normalizers": ["whitespace", "quote_style"],
+              "explanationMd": "Whitespace doesn't matter; the tokens do.",
+              "difficulty": 1,
+              "tags": ["syntax"]
+            },
+            {
+              "type": "numeric",
+              "id": "la_m01_t02_e09",
+              "topicId": "la_m01_t02",
+              "promptMd": "What is $(1, 2, 3) \\cdot (4, 5, 6)$?",
+              "expected": 32,
+              "tolerance": 0,
+              "explanationMd": "$1·4 + 2·5 + 3·6 = 4 + 10 + 18 = 32$.",
+              "difficulty": 1,
+              "tags": ["concept"]
+            },
+            {
+              "type": "numeric",
+              "id": "la_m01_t02_e10",
+              "topicId": "la_m01_t02",
+              "promptMd": "Two unit vectors point in **the same direction**. What is their cosine similarity?",
+              "expected": 1.0,
+              "tolerance": 0.001,
+              "explanationMd": "Same direction → angle 0 → cos 0 = 1.",
+              "difficulty": 1,
+              "tags": ["concept"]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

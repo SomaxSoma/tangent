@@ -6,7 +6,7 @@ part of 'app_router.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$appRouterHash() => r'fd85a57004feb7afb26169f81f67dca1c4e4b771';
+String _$appRouterHash() => r'146223e36bd0987e912249fe600e41b471839ab5';
 
 /// Top-level router. Real routes (lesson, review, checkpoint, progress,
 /// settings) are added in later phases.
