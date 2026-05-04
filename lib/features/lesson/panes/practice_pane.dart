@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../data/models/exercise.dart';
@@ -36,6 +37,19 @@ class PracticePane extends ConsumerWidget {
       ),
       data: (LessonState s) {
         final Exercise ex = s.currentExercise;
+        // Force a fresh Animate instance every time the user lands on a
+        // wrong answer — that re-runs the shake. Index alone isn't enough
+        // because the user can resubmit on the same index.
+        final bool wrong = s.feedback != null && !s.feedback!.correct;
+        Widget child = _renderExercise(ref, ex, s);
+        if (wrong) {
+          child = child
+              .animate(
+                key: ValueKey<String>(
+                    'shake-${s.exerciseIndex}-${s.attempts.length}'),
+              )
+              .shake(hz: 4, offset: const Offset(6, 0), duration: 320.ms);
+        }
         return Column(
           children: <Widget>[
             Padding(
@@ -43,7 +57,7 @@ class PracticePane extends ConsumerWidget {
               child:
                   ProgressDots(current: s.exerciseIndex, total: s.total),
             ),
-            Expanded(child: _renderExercise(ref, ex, s)),
+            Expanded(child: child),
             if (s.feedback != null)
               FeedbackStrip(
                 correct: s.feedback!.correct,

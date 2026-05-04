@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 
 import '../../core/theme/theme.dart';
 
-/// Slide-in strip shown at the bottom of the practice pane after the user
+/// Slide-up strip shown at the bottom of the practice pane after the user
 /// submits an answer. Color-coded green/red, with an inline-markdown
-/// explanation.
+/// explanation. Animates in (slide + fade) on mount.
 class FeedbackStrip extends StatelessWidget {
   const FeedbackStrip({
     required this.correct,
@@ -19,7 +20,9 @@ class FeedbackStrip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
-    final Color accent = correct ? const Color(0xFF3F8F4D) : theme.colorScheme.error;
+    final Color accent = correct
+        ? const Color(0xFF3F8F4D)
+        : theme.colorScheme.error;
     final Color bg = accent.withValues(alpha: 0.08);
 
     return Container(
@@ -64,6 +67,9 @@ class FeedbackStrip extends StatelessWidget {
           ),
         ],
       ),
-    );
+    )
+        .animate()
+        .fadeIn(duration: 220.ms, curve: Curves.easeOut)
+        .moveY(begin: 24, end: 0, curve: Curves.easeOutCubic);
   }
 }

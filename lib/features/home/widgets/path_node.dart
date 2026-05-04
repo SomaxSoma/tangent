@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 
 import '../../../core/theme/theme.dart';
 
@@ -49,6 +50,38 @@ class PathNode extends StatelessWidget {
 
     final bool tappable = state != NodeState.locked;
 
+    Widget circle = Container(
+      width: 56,
+      height: 56,
+      decoration: BoxDecoration(
+        color: bg,
+        shape: BoxShape.circle,
+        border: Border.all(
+          color: border,
+          width: state == NodeState.current ? 0 : 2,
+        ),
+        boxShadow: state == NodeState.current
+            ? <BoxShadow>[
+                BoxShadow(
+                  color: accent.withValues(alpha: 0.30),
+                  blurRadius: 12,
+                  spreadRadius: 1,
+                ),
+              ]
+            : null,
+      ),
+      child: Icon(icon, color: iconColor, size: 26),
+    );
+    if (state == NodeState.current) {
+      // Slow breathing pulse — terracotta glow that fades in/out.
+      circle = circle
+          .animate(onPlay: (AnimationController c) => c.repeat(reverse: true))
+          .scale(
+              begin: const Offset(1, 1),
+              end: const Offset(1.05, 1.05),
+              duration: 1100.ms,
+              curve: Curves.easeInOut);
+    }
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
@@ -57,28 +90,7 @@ class PathNode extends StatelessWidget {
           child: InkWell(
             onTap: tappable ? onTap : null,
             customBorder: const CircleBorder(),
-            child: Container(
-              width: 56,
-              height: 56,
-              decoration: BoxDecoration(
-                color: bg,
-                shape: BoxShape.circle,
-                border: Border.all(
-                  color: border,
-                  width: state == NodeState.current ? 0 : 2,
-                ),
-                boxShadow: state == NodeState.current
-                    ? <BoxShadow>[
-                        BoxShadow(
-                          color: accent.withValues(alpha: 0.30),
-                          blurRadius: 12,
-                          spreadRadius: 1,
-                        ),
-                      ]
-                    : null,
-              ),
-              child: Icon(icon, color: iconColor, size: 26),
-            ),
+            child: circle,
           ),
         ),
         if (label != null) ...<Widget>[

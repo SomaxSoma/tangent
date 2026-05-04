@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -200,6 +201,41 @@ class _DoneView extends StatelessWidget {
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
     final double pct = state.total == 0 ? 0 : state.correct / state.total;
+    final List<Widget> rows = <Widget>[
+      Icon(Icons.celebration_outlined,
+          size: 48, color: theme.colorScheme.primary)
+          .animate()
+          .scale(
+              begin: const Offset(0.6, 0.6),
+              end: const Offset(1, 1),
+              duration: 360.ms,
+              curve: Curves.elasticOut),
+      const SizedBox(height: 12),
+      Text('Lesson complete', style: theme.textTheme.displayMedium),
+      const SizedBox(height: 8),
+      Text(
+        '${state.correct} of ${state.total} correct (${(pct * 100).round()}%)',
+        style: theme.textTheme.bodyLarge?.copyWith(color: theme.inkMuted),
+      ),
+      const SizedBox(height: 24),
+      Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: theme.accentSoft,
+          borderRadius: BorderRadius.circular(16),
+        ),
+        child: Text(
+          pct >= 0.9
+              ? 'Mastery up — see you on the next topic.'
+              : pct >= 0.6
+                  ? 'Solid run. We\'ll resurface the missed ones in Review.'
+                  : 'A few of these will come back tomorrow. That\'s the point.',
+          textAlign: TextAlign.center,
+          style: theme.textTheme.bodyMedium,
+        ),
+      ),
+    ];
+
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
       child: Center(
@@ -207,33 +243,10 @@ class _DoneView extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           crossAxisAlignment: CrossAxisAlignment.center,
           children: <Widget>[
-            Icon(Icons.celebration_outlined,
-                size: 48, color: theme.colorScheme.primary),
-            const SizedBox(height: 12),
-            Text('Lesson complete', style: theme.textTheme.displayMedium),
-            const SizedBox(height: 8),
-            Text(
-              '${state.correct} of ${state.total} correct (${(pct * 100).round()}%)',
-              style: theme.textTheme.bodyLarge
-                  ?.copyWith(color: theme.inkMuted),
-            ),
-            const SizedBox(height: 24),
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: theme.accentSoft,
-                borderRadius: BorderRadius.circular(16),
-              ),
-              child: Text(
-                pct >= 0.9
-                    ? 'Mastery up — see you on the next topic.'
-                    : pct >= 0.6
-                        ? 'Solid run. We\'ll resurface the missed ones in Review.'
-                        : 'A few of these will come back tomorrow. That\'s the point.',
-                textAlign: TextAlign.center,
-                style: theme.textTheme.bodyMedium,
-              ),
-            ),
+            for (int i = 0; i < rows.length; i++)
+              rows[i]
+                  .animate(delay: (i * 80).ms)
+                  .fadeIn(duration: 280.ms, curve: Curves.easeOut),
           ],
         ),
       ),
