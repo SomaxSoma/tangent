@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../core/routing/routes.dart';
 import '../../data/models/profile.dart';
 import '../../data/repositories/profile_repository.dart';
 import 'path_screen.dart';
@@ -77,14 +79,19 @@ class _HomeBody extends ConsumerWidget {
                     style: theme.textTheme.displayMedium),
               ),
               IconButton(
-                onPressed: () {},
+                onPressed: () => context.push(Routes.settings),
                 icon: const Icon(Icons.settings_outlined),
                 tooltip: 'Settings',
               ),
             ],
           ),
         ),
-        const StreakHeader(),
+        StreakHeader(
+          streakDays: profile.currentStreak,
+          xpToday: 0, // session-window XP arrives in Phase 5.B
+          dailyGoalLessons: profile.dailyGoalLessons,
+          lessonsToday: 0,
+        ),
         const SizedBox(height: 4),
         DomainTabBar(
           tabs: tabs,

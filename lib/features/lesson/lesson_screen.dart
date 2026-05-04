@@ -114,7 +114,7 @@ class _TopBar extends StatelessWidget {
         children: <Widget>[
           IconButton(
             icon: const Icon(Icons.close_rounded),
-            onPressed: () => Navigator.of(context).maybePop(),
+            onPressed: () => context.pop(),
             tooltip: 'Close lesson',
           ),
           Expanded(

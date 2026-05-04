@@ -19,6 +19,10 @@ abstract class UserProfile with _$UserProfile {
     DateTime? seededAt,
     @Default(<String>[]) List<String> selectedDomainSlugs,
     @Default(<String, String>{}) Map<String, String> skillLevels,
+    @Default(0) int totalXp,
+    @Default(0) int currentStreak,
+    @Default(0) int longestStreak,
+    DateTime? lastActiveDate,
   }) = _UserProfile;
 
   factory UserProfile.fromJson(Map<String, dynamic> json) =>

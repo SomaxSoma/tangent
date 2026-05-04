@@ -52,6 +52,50 @@ class ProgressRepository {
             ),
           );
 
+  /// Inserts a batch of attempts in one transaction. Skips rows whose `id`
+  /// collides with an existing row (idempotent; supports retry on flaky
+  /// network later).
+  Future<void> recordAttempts(List<ExerciseAttempt> attempts) async {
+    if (attempts.isEmpty) return;
+    await _db.batch((Batch b) {
+      for (final ExerciseAttempt a in attempts) {
+        b.insert(
+          _db.exerciseAttempts,
+          ExerciseAttemptsCompanion.insert(
+            id: a.id,
+            exerciseId: a.exerciseId,
+            topicId: a.topicId,
+            isCorrect: a.isCorrect,
+            timeMs: a.timeMs,
+            attemptedAt: a.attemptedAt,
+            response: Value<String?>(a.response),
+          ),
+          mode: InsertMode.insertOrIgnore,
+        );
+      }
+    });
+  }
+
+  /// Applies the outcome of one lesson session to [UserProgress] for
+  /// [topicId]: bumps mastery by [delta] (clamped 0..3), increments attempt
+  /// counters, sets `lastAttemptAt` to now.
+  Future<void> applyLessonOutcome({
+    required String topicId,
+    required int delta,
+    required int correctInSession,
+    required int totalInSession,
+  }) async {
+    final UserProgress current = await getOrInit(topicId);
+    final UserProgress updated = UserProgress(
+      topicId: topicId,
+      masteryLevel: (current.masteryLevel + delta).clamp(0, 3),
+      totalAttempts: current.totalAttempts + totalInSession,
+      correctAttempts: current.correctAttempts + correctInSession,
+      lastAttemptAt: DateTime.now(),
+    );
+    await upsert(updated);
+  }
+
   Future<List<ExerciseAttempt>> recentMistakes({int limit = 20}) async {
     final List<AttemptRow> rows = await (_db.select(_db.exerciseAttempts)
           ..where(($ExerciseAttemptsTable a) => a.isCorrect.equals(false))

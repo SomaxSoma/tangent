@@ -4,6 +4,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../db/database.dart';
 import '../models/srs_schedule.dart';
+import '../srs/sm2.dart';
 
 part 'srs_repository.g.dart';
 
@@ -29,6 +30,14 @@ class SrsRepository {
               dueAt: Value<DateTime?>(s.dueAt),
             ),
           );
+
+  /// Records a lesson outcome by SM-2 [quality] (0..5). Reads the current
+  /// schedule (or initializes one), runs the SM-2 step, and persists.
+  Future<void> applyOutcome(String topicId, int quality) async {
+    final SrsSchedule prev = await getOrInit(topicId);
+    final SrsSchedule next = nextSchedule(prev, quality);
+    await upsert(next);
+  }
 
   /// Topics whose SRS schedule is due now-or-earlier (or never scheduled),
   /// ascending by [SrsSchedule.dueAt]. NULLs first so brand-new topics

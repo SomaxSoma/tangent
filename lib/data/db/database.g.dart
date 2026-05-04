@@ -2505,6 +2505,54 @@ class $UserProfileTTable extends UserProfileT
     requiredDuringInsert: false,
     defaultValue: const Constant('{}'),
   );
+  static const VerificationMeta _totalXpMeta = const VerificationMeta(
+    'totalXp',
+  );
+  @override
+  late final GeneratedColumn<int> totalXp = GeneratedColumn<int>(
+    'total_xp',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _currentStreakMeta = const VerificationMeta(
+    'currentStreak',
+  );
+  @override
+  late final GeneratedColumn<int> currentStreak = GeneratedColumn<int>(
+    'current_streak',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _longestStreakMeta = const VerificationMeta(
+    'longestStreak',
+  );
+  @override
+  late final GeneratedColumn<int> longestStreak = GeneratedColumn<int>(
+    'longest_streak',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _lastActiveDateMeta = const VerificationMeta(
+    'lastActiveDate',
+  );
+  @override
+  late final GeneratedColumn<DateTime> lastActiveDate =
+      GeneratedColumn<DateTime>(
+        'last_active_date',
+        aliasedName,
+        true,
+        type: DriftSqlType.dateTime,
+        requiredDuringInsert: false,
+      );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -2517,6 +2565,10 @@ class $UserProfileTTable extends UserProfileT
     seededAt,
     selectedDomainSlugsJson,
     skillLevelsJson,
+    totalXp,
+    currentStreak,
+    longestStreak,
+    lastActiveDate,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -2599,6 +2651,39 @@ class $UserProfileTTable extends UserProfileT
         ),
       );
     }
+    if (data.containsKey('total_xp')) {
+      context.handle(
+        _totalXpMeta,
+        totalXp.isAcceptableOrUnknown(data['total_xp']!, _totalXpMeta),
+      );
+    }
+    if (data.containsKey('current_streak')) {
+      context.handle(
+        _currentStreakMeta,
+        currentStreak.isAcceptableOrUnknown(
+          data['current_streak']!,
+          _currentStreakMeta,
+        ),
+      );
+    }
+    if (data.containsKey('longest_streak')) {
+      context.handle(
+        _longestStreakMeta,
+        longestStreak.isAcceptableOrUnknown(
+          data['longest_streak']!,
+          _longestStreakMeta,
+        ),
+      );
+    }
+    if (data.containsKey('last_active_date')) {
+      context.handle(
+        _lastActiveDateMeta,
+        lastActiveDate.isAcceptableOrUnknown(
+          data['last_active_date']!,
+          _lastActiveDateMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -2648,6 +2733,22 @@ class $UserProfileTTable extends UserProfileT
         DriftSqlType.string,
         data['${effectivePrefix}skill_levels_json'],
       )!,
+      totalXp: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}total_xp'],
+      )!,
+      currentStreak: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}current_streak'],
+      )!,
+      longestStreak: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}longest_streak'],
+      )!,
+      lastActiveDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}last_active_date'],
+      ),
     );
   }
 
@@ -2668,6 +2769,10 @@ class ProfileRow extends DataClass implements Insertable<ProfileRow> {
   final DateTime? seededAt;
   final String selectedDomainSlugsJson;
   final String skillLevelsJson;
+  final int totalXp;
+  final int currentStreak;
+  final int longestStreak;
+  final DateTime? lastActiveDate;
   const ProfileRow({
     required this.id,
     this.displayName,
@@ -2679,6 +2784,10 @@ class ProfileRow extends DataClass implements Insertable<ProfileRow> {
     this.seededAt,
     required this.selectedDomainSlugsJson,
     required this.skillLevelsJson,
+    required this.totalXp,
+    required this.currentStreak,
+    required this.longestStreak,
+    this.lastActiveDate,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -2701,6 +2810,12 @@ class ProfileRow extends DataClass implements Insertable<ProfileRow> {
       selectedDomainSlugsJson,
     );
     map['skill_levels_json'] = Variable<String>(skillLevelsJson);
+    map['total_xp'] = Variable<int>(totalXp);
+    map['current_streak'] = Variable<int>(currentStreak);
+    map['longest_streak'] = Variable<int>(longestStreak);
+    if (!nullToAbsent || lastActiveDate != null) {
+      map['last_active_date'] = Variable<DateTime>(lastActiveDate);
+    }
     return map;
   }
 
@@ -2722,6 +2837,12 @@ class ProfileRow extends DataClass implements Insertable<ProfileRow> {
           : Value(seededAt),
       selectedDomainSlugsJson: Value(selectedDomainSlugsJson),
       skillLevelsJson: Value(skillLevelsJson),
+      totalXp: Value(totalXp),
+      currentStreak: Value(currentStreak),
+      longestStreak: Value(longestStreak),
+      lastActiveDate: lastActiveDate == null && nullToAbsent
+          ? const Value.absent()
+          : Value(lastActiveDate),
     );
   }
 
@@ -2743,6 +2864,10 @@ class ProfileRow extends DataClass implements Insertable<ProfileRow> {
         json['selectedDomainSlugsJson'],
       ),
       skillLevelsJson: serializer.fromJson<String>(json['skillLevelsJson']),
+      totalXp: serializer.fromJson<int>(json['totalXp']),
+      currentStreak: serializer.fromJson<int>(json['currentStreak']),
+      longestStreak: serializer.fromJson<int>(json['longestStreak']),
+      lastActiveDate: serializer.fromJson<DateTime?>(json['lastActiveDate']),
     );
   }
   @override
@@ -2761,6 +2886,10 @@ class ProfileRow extends DataClass implements Insertable<ProfileRow> {
         selectedDomainSlugsJson,
       ),
       'skillLevelsJson': serializer.toJson<String>(skillLevelsJson),
+      'totalXp': serializer.toJson<int>(totalXp),
+      'currentStreak': serializer.toJson<int>(currentStreak),
+      'longestStreak': serializer.toJson<int>(longestStreak),
+      'lastActiveDate': serializer.toJson<DateTime?>(lastActiveDate),
     };
   }
 
@@ -2775,6 +2904,10 @@ class ProfileRow extends DataClass implements Insertable<ProfileRow> {
     Value<DateTime?> seededAt = const Value.absent(),
     String? selectedDomainSlugsJson,
     String? skillLevelsJson,
+    int? totalXp,
+    int? currentStreak,
+    int? longestStreak,
+    Value<DateTime?> lastActiveDate = const Value.absent(),
   }) => ProfileRow(
     id: id ?? this.id,
     displayName: displayName.present ? displayName.value : this.displayName,
@@ -2787,6 +2920,12 @@ class ProfileRow extends DataClass implements Insertable<ProfileRow> {
     selectedDomainSlugsJson:
         selectedDomainSlugsJson ?? this.selectedDomainSlugsJson,
     skillLevelsJson: skillLevelsJson ?? this.skillLevelsJson,
+    totalXp: totalXp ?? this.totalXp,
+    currentStreak: currentStreak ?? this.currentStreak,
+    longestStreak: longestStreak ?? this.longestStreak,
+    lastActiveDate: lastActiveDate.present
+        ? lastActiveDate.value
+        : this.lastActiveDate,
   );
   ProfileRow copyWithCompanion(UserProfileTCompanion data) {
     return ProfileRow(
@@ -2808,6 +2947,16 @@ class ProfileRow extends DataClass implements Insertable<ProfileRow> {
       skillLevelsJson: data.skillLevelsJson.present
           ? data.skillLevelsJson.value
           : this.skillLevelsJson,
+      totalXp: data.totalXp.present ? data.totalXp.value : this.totalXp,
+      currentStreak: data.currentStreak.present
+          ? data.currentStreak.value
+          : this.currentStreak,
+      longestStreak: data.longestStreak.present
+          ? data.longestStreak.value
+          : this.longestStreak,
+      lastActiveDate: data.lastActiveDate.present
+          ? data.lastActiveDate.value
+          : this.lastActiveDate,
     );
   }
 
@@ -2823,7 +2972,11 @@ class ProfileRow extends DataClass implements Insertable<ProfileRow> {
           ..write('createdAt: $createdAt, ')
           ..write('seededAt: $seededAt, ')
           ..write('selectedDomainSlugsJson: $selectedDomainSlugsJson, ')
-          ..write('skillLevelsJson: $skillLevelsJson')
+          ..write('skillLevelsJson: $skillLevelsJson, ')
+          ..write('totalXp: $totalXp, ')
+          ..write('currentStreak: $currentStreak, ')
+          ..write('longestStreak: $longestStreak, ')
+          ..write('lastActiveDate: $lastActiveDate')
           ..write(')'))
         .toString();
   }
@@ -2840,6 +2993,10 @@ class ProfileRow extends DataClass implements Insertable<ProfileRow> {
     seededAt,
     selectedDomainSlugsJson,
     skillLevelsJson,
+    totalXp,
+    currentStreak,
+    longestStreak,
+    lastActiveDate,
   );
   @override
   bool operator ==(Object other) =>
@@ -2854,7 +3011,11 @@ class ProfileRow extends DataClass implements Insertable<ProfileRow> {
           other.createdAt == this.createdAt &&
           other.seededAt == this.seededAt &&
           other.selectedDomainSlugsJson == this.selectedDomainSlugsJson &&
-          other.skillLevelsJson == this.skillLevelsJson);
+          other.skillLevelsJson == this.skillLevelsJson &&
+          other.totalXp == this.totalXp &&
+          other.currentStreak == this.currentStreak &&
+          other.longestStreak == this.longestStreak &&
+          other.lastActiveDate == this.lastActiveDate);
 }
 
 class UserProfileTCompanion extends UpdateCompanion<ProfileRow> {
@@ -2868,6 +3029,10 @@ class UserProfileTCompanion extends UpdateCompanion<ProfileRow> {
   final Value<DateTime?> seededAt;
   final Value<String> selectedDomainSlugsJson;
   final Value<String> skillLevelsJson;
+  final Value<int> totalXp;
+  final Value<int> currentStreak;
+  final Value<int> longestStreak;
+  final Value<DateTime?> lastActiveDate;
   final Value<int> rowid;
   const UserProfileTCompanion({
     this.id = const Value.absent(),
@@ -2880,6 +3045,10 @@ class UserProfileTCompanion extends UpdateCompanion<ProfileRow> {
     this.seededAt = const Value.absent(),
     this.selectedDomainSlugsJson = const Value.absent(),
     this.skillLevelsJson = const Value.absent(),
+    this.totalXp = const Value.absent(),
+    this.currentStreak = const Value.absent(),
+    this.longestStreak = const Value.absent(),
+    this.lastActiveDate = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   UserProfileTCompanion.insert({
@@ -2893,6 +3062,10 @@ class UserProfileTCompanion extends UpdateCompanion<ProfileRow> {
     this.seededAt = const Value.absent(),
     this.selectedDomainSlugsJson = const Value.absent(),
     this.skillLevelsJson = const Value.absent(),
+    this.totalXp = const Value.absent(),
+    this.currentStreak = const Value.absent(),
+    this.longestStreak = const Value.absent(),
+    this.lastActiveDate = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   static Insertable<ProfileRow> custom({
@@ -2906,6 +3079,10 @@ class UserProfileTCompanion extends UpdateCompanion<ProfileRow> {
     Expression<DateTime>? seededAt,
     Expression<String>? selectedDomainSlugsJson,
     Expression<String>? skillLevelsJson,
+    Expression<int>? totalXp,
+    Expression<int>? currentStreak,
+    Expression<int>? longestStreak,
+    Expression<DateTime>? lastActiveDate,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -2920,6 +3097,10 @@ class UserProfileTCompanion extends UpdateCompanion<ProfileRow> {
       if (selectedDomainSlugsJson != null)
         'selected_domain_slugs_json': selectedDomainSlugsJson,
       if (skillLevelsJson != null) 'skill_levels_json': skillLevelsJson,
+      if (totalXp != null) 'total_xp': totalXp,
+      if (currentStreak != null) 'current_streak': currentStreak,
+      if (longestStreak != null) 'longest_streak': longestStreak,
+      if (lastActiveDate != null) 'last_active_date': lastActiveDate,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -2935,6 +3116,10 @@ class UserProfileTCompanion extends UpdateCompanion<ProfileRow> {
     Value<DateTime?>? seededAt,
     Value<String>? selectedDomainSlugsJson,
     Value<String>? skillLevelsJson,
+    Value<int>? totalXp,
+    Value<int>? currentStreak,
+    Value<int>? longestStreak,
+    Value<DateTime?>? lastActiveDate,
     Value<int>? rowid,
   }) {
     return UserProfileTCompanion(
@@ -2949,6 +3134,10 @@ class UserProfileTCompanion extends UpdateCompanion<ProfileRow> {
       selectedDomainSlugsJson:
           selectedDomainSlugsJson ?? this.selectedDomainSlugsJson,
       skillLevelsJson: skillLevelsJson ?? this.skillLevelsJson,
+      totalXp: totalXp ?? this.totalXp,
+      currentStreak: currentStreak ?? this.currentStreak,
+      longestStreak: longestStreak ?? this.longestStreak,
+      lastActiveDate: lastActiveDate ?? this.lastActiveDate,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -2988,6 +3177,18 @@ class UserProfileTCompanion extends UpdateCompanion<ProfileRow> {
     if (skillLevelsJson.present) {
       map['skill_levels_json'] = Variable<String>(skillLevelsJson.value);
     }
+    if (totalXp.present) {
+      map['total_xp'] = Variable<int>(totalXp.value);
+    }
+    if (currentStreak.present) {
+      map['current_streak'] = Variable<int>(currentStreak.value);
+    }
+    if (longestStreak.present) {
+      map['longest_streak'] = Variable<int>(longestStreak.value);
+    }
+    if (lastActiveDate.present) {
+      map['last_active_date'] = Variable<DateTime>(lastActiveDate.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -3007,6 +3208,10 @@ class UserProfileTCompanion extends UpdateCompanion<ProfileRow> {
           ..write('seededAt: $seededAt, ')
           ..write('selectedDomainSlugsJson: $selectedDomainSlugsJson, ')
           ..write('skillLevelsJson: $skillLevelsJson, ')
+          ..write('totalXp: $totalXp, ')
+          ..write('currentStreak: $currentStreak, ')
+          ..write('longestStreak: $longestStreak, ')
+          ..write('lastActiveDate: $lastActiveDate, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -5660,6 +5865,10 @@ typedef $$UserProfileTTableCreateCompanionBuilder =
       Value<DateTime?> seededAt,
       Value<String> selectedDomainSlugsJson,
       Value<String> skillLevelsJson,
+      Value<int> totalXp,
+      Value<int> currentStreak,
+      Value<int> longestStreak,
+      Value<DateTime?> lastActiveDate,
       Value<int> rowid,
     });
 typedef $$UserProfileTTableUpdateCompanionBuilder =
@@ -5674,6 +5883,10 @@ typedef $$UserProfileTTableUpdateCompanionBuilder =
       Value<DateTime?> seededAt,
       Value<String> selectedDomainSlugsJson,
       Value<String> skillLevelsJson,
+      Value<int> totalXp,
+      Value<int> currentStreak,
+      Value<int> longestStreak,
+      Value<DateTime?> lastActiveDate,
       Value<int> rowid,
     });
 
@@ -5733,6 +5946,26 @@ class $$UserProfileTTableFilterComposer
 
   ColumnFilters<String> get skillLevelsJson => $composableBuilder(
     column: $table.skillLevelsJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get totalXp => $composableBuilder(
+    column: $table.totalXp,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get currentStreak => $composableBuilder(
+    column: $table.currentStreak,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get longestStreak => $composableBuilder(
+    column: $table.longestStreak,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get lastActiveDate => $composableBuilder(
+    column: $table.lastActiveDate,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -5795,6 +6028,26 @@ class $$UserProfileTTableOrderingComposer
     column: $table.skillLevelsJson,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<int> get totalXp => $composableBuilder(
+    column: $table.totalXp,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get currentStreak => $composableBuilder(
+    column: $table.currentStreak,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get longestStreak => $composableBuilder(
+    column: $table.longestStreak,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get lastActiveDate => $composableBuilder(
+    column: $table.lastActiveDate,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$UserProfileTTableAnnotationComposer
@@ -5843,6 +6096,24 @@ class $$UserProfileTTableAnnotationComposer
     column: $table.skillLevelsJson,
     builder: (column) => column,
   );
+
+  GeneratedColumn<int> get totalXp =>
+      $composableBuilder(column: $table.totalXp, builder: (column) => column);
+
+  GeneratedColumn<int> get currentStreak => $composableBuilder(
+    column: $table.currentStreak,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get longestStreak => $composableBuilder(
+    column: $table.longestStreak,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get lastActiveDate => $composableBuilder(
+    column: $table.lastActiveDate,
+    builder: (column) => column,
+  );
 }
 
 class $$UserProfileTTableTableManager
@@ -5886,6 +6157,10 @@ class $$UserProfileTTableTableManager
                 Value<DateTime?> seededAt = const Value.absent(),
                 Value<String> selectedDomainSlugsJson = const Value.absent(),
                 Value<String> skillLevelsJson = const Value.absent(),
+                Value<int> totalXp = const Value.absent(),
+                Value<int> currentStreak = const Value.absent(),
+                Value<int> longestStreak = const Value.absent(),
+                Value<DateTime?> lastActiveDate = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => UserProfileTCompanion(
                 id: id,
@@ -5898,6 +6173,10 @@ class $$UserProfileTTableTableManager
                 seededAt: seededAt,
                 selectedDomainSlugsJson: selectedDomainSlugsJson,
                 skillLevelsJson: skillLevelsJson,
+                totalXp: totalXp,
+                currentStreak: currentStreak,
+                longestStreak: longestStreak,
+                lastActiveDate: lastActiveDate,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -5912,6 +6191,10 @@ class $$UserProfileTTableTableManager
                 Value<DateTime?> seededAt = const Value.absent(),
                 Value<String> selectedDomainSlugsJson = const Value.absent(),
                 Value<String> skillLevelsJson = const Value.absent(),
+                Value<int> totalXp = const Value.absent(),
+                Value<int> currentStreak = const Value.absent(),
+                Value<int> longestStreak = const Value.absent(),
+                Value<DateTime?> lastActiveDate = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => UserProfileTCompanion.insert(
                 id: id,
@@ -5924,6 +6207,10 @@ class $$UserProfileTTableTableManager
                 seededAt: seededAt,
                 selectedDomainSlugsJson: selectedDomainSlugsJson,
                 skillLevelsJson: skillLevelsJson,
+                totalXp: totalXp,
+                currentStreak: currentStreak,
+                longestStreak: longestStreak,
+                lastActiveDate: lastActiveDate,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

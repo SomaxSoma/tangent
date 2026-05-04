@@ -98,6 +98,10 @@ class UserProfileT extends Table {
       text().withDefault(const Constant('[]'))();
   TextColumn get skillLevelsJson =>
       text().withDefault(const Constant('{}'))();
+  IntColumn get totalXp => integer().withDefault(const Constant(0))();
+  IntColumn get currentStreak => integer().withDefault(const Constant(0))();
+  IntColumn get longestStreak => integer().withDefault(const Constant(0))();
+  DateTimeColumn get lastActiveDate => dateTime().nullable()();
 
   @override
   Set<Column<Object>> get primaryKey => {id};
@@ -150,7 +154,20 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.memory() : super(driftDatabase(name: 'tangent_test'));
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+        onCreate: (Migrator m) => m.createAll(),
+        onUpgrade: (Migrator m, int from, int to) async {
+          if (from < 2) {
+            await m.addColumn(userProfileT, userProfileT.totalXp);
+            await m.addColumn(userProfileT, userProfileT.currentStreak);
+            await m.addColumn(userProfileT, userProfileT.longestStreak);
+            await m.addColumn(userProfileT, userProfileT.lastActiveDate);
+          }
+        },
+      );
 }
 
 @Riverpod(keepAlive: true)

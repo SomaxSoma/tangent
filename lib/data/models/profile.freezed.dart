@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$UserProfile {
 
- String get id; String? get displayName; String get themePref; int get dailyGoalLessons; bool get sound; bool get haptics; DateTime? get createdAt; DateTime? get seededAt; List<String> get selectedDomainSlugs; Map<String, String> get skillLevels;
+ String get id; String? get displayName; String get themePref; int get dailyGoalLessons; bool get sound; bool get haptics; DateTime? get createdAt; DateTime? get seededAt; List<String> get selectedDomainSlugs; Map<String, String> get skillLevels; int get totalXp; int get currentStreak; int get longestStreak; DateTime? get lastActiveDate;
 /// Create a copy of UserProfile
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -28,16 +28,16 @@ $UserProfileCopyWith<UserProfile> get copyWith => _$UserProfileCopyWithImpl<User
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is UserProfile&&(identical(other.id, id) || other.id == id)&&(identical(other.displayName, displayName) || other.displayName == displayName)&&(identical(other.themePref, themePref) || other.themePref == themePref)&&(identical(other.dailyGoalLessons, dailyGoalLessons) || other.dailyGoalLessons == dailyGoalLessons)&&(identical(other.sound, sound) || other.sound == sound)&&(identical(other.haptics, haptics) || other.haptics == haptics)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.seededAt, seededAt) || other.seededAt == seededAt)&&const DeepCollectionEquality().equals(other.selectedDomainSlugs, selectedDomainSlugs)&&const DeepCollectionEquality().equals(other.skillLevels, skillLevels));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is UserProfile&&(identical(other.id, id) || other.id == id)&&(identical(other.displayName, displayName) || other.displayName == displayName)&&(identical(other.themePref, themePref) || other.themePref == themePref)&&(identical(other.dailyGoalLessons, dailyGoalLessons) || other.dailyGoalLessons == dailyGoalLessons)&&(identical(other.sound, sound) || other.sound == sound)&&(identical(other.haptics, haptics) || other.haptics == haptics)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.seededAt, seededAt) || other.seededAt == seededAt)&&const DeepCollectionEquality().equals(other.selectedDomainSlugs, selectedDomainSlugs)&&const DeepCollectionEquality().equals(other.skillLevels, skillLevels)&&(identical(other.totalXp, totalXp) || other.totalXp == totalXp)&&(identical(other.currentStreak, currentStreak) || other.currentStreak == currentStreak)&&(identical(other.longestStreak, longestStreak) || other.longestStreak == longestStreak)&&(identical(other.lastActiveDate, lastActiveDate) || other.lastActiveDate == lastActiveDate));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,displayName,themePref,dailyGoalLessons,sound,haptics,createdAt,seededAt,const DeepCollectionEquality().hash(selectedDomainSlugs),const DeepCollectionEquality().hash(skillLevels));
+int get hashCode => Object.hash(runtimeType,id,displayName,themePref,dailyGoalLessons,sound,haptics,createdAt,seededAt,const DeepCollectionEquality().hash(selectedDomainSlugs),const DeepCollectionEquality().hash(skillLevels),totalXp,currentStreak,longestStreak,lastActiveDate);
 
 @override
 String toString() {
-  return 'UserProfile(id: $id, displayName: $displayName, themePref: $themePref, dailyGoalLessons: $dailyGoalLessons, sound: $sound, haptics: $haptics, createdAt: $createdAt, seededAt: $seededAt, selectedDomainSlugs: $selectedDomainSlugs, skillLevels: $skillLevels)';
+  return 'UserProfile(id: $id, displayName: $displayName, themePref: $themePref, dailyGoalLessons: $dailyGoalLessons, sound: $sound, haptics: $haptics, createdAt: $createdAt, seededAt: $seededAt, selectedDomainSlugs: $selectedDomainSlugs, skillLevels: $skillLevels, totalXp: $totalXp, currentStreak: $currentStreak, longestStreak: $longestStreak, lastActiveDate: $lastActiveDate)';
 }
 
 
@@ -48,7 +48,7 @@ abstract mixin class $UserProfileCopyWith<$Res>  {
   factory $UserProfileCopyWith(UserProfile value, $Res Function(UserProfile) _then) = _$UserProfileCopyWithImpl;
 @useResult
 $Res call({
- String id, String? displayName, String themePref, int dailyGoalLessons, bool sound, bool haptics, DateTime? createdAt, DateTime? seededAt, List<String> selectedDomainSlugs, Map<String, String> skillLevels
+ String id, String? displayName, String themePref, int dailyGoalLessons, bool sound, bool haptics, DateTime? createdAt, DateTime? seededAt, List<String> selectedDomainSlugs, Map<String, String> skillLevels, int totalXp, int currentStreak, int longestStreak, DateTime? lastActiveDate
 });
 
 
@@ -65,7 +65,7 @@ class _$UserProfileCopyWithImpl<$Res>
 
 /// Create a copy of UserProfile
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? displayName = freezed,Object? themePref = null,Object? dailyGoalLessons = null,Object? sound = null,Object? haptics = null,Object? createdAt = freezed,Object? seededAt = freezed,Object? selectedDomainSlugs = null,Object? skillLevels = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? displayName = freezed,Object? themePref = null,Object? dailyGoalLessons = null,Object? sound = null,Object? haptics = null,Object? createdAt = freezed,Object? seededAt = freezed,Object? selectedDomainSlugs = null,Object? skillLevels = null,Object? totalXp = null,Object? currentStreak = null,Object? longestStreak = null,Object? lastActiveDate = freezed,}) {
   return _then(_self.copyWith(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,displayName: freezed == displayName ? _self.displayName : displayName // ignore: cast_nullable_to_non_nullable
@@ -77,7 +77,11 @@ as bool,createdAt: freezed == createdAt ? _self.createdAt : createdAt // ignore:
 as DateTime?,seededAt: freezed == seededAt ? _self.seededAt : seededAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,selectedDomainSlugs: null == selectedDomainSlugs ? _self.selectedDomainSlugs : selectedDomainSlugs // ignore: cast_nullable_to_non_nullable
 as List<String>,skillLevels: null == skillLevels ? _self.skillLevels : skillLevels // ignore: cast_nullable_to_non_nullable
-as Map<String, String>,
+as Map<String, String>,totalXp: null == totalXp ? _self.totalXp : totalXp // ignore: cast_nullable_to_non_nullable
+as int,currentStreak: null == currentStreak ? _self.currentStreak : currentStreak // ignore: cast_nullable_to_non_nullable
+as int,longestStreak: null == longestStreak ? _self.longestStreak : longestStreak // ignore: cast_nullable_to_non_nullable
+as int,lastActiveDate: freezed == lastActiveDate ? _self.lastActiveDate : lastActiveDate // ignore: cast_nullable_to_non_nullable
+as DateTime?,
   ));
 }
 
@@ -162,10 +166,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String? displayName,  String themePref,  int dailyGoalLessons,  bool sound,  bool haptics,  DateTime? createdAt,  DateTime? seededAt,  List<String> selectedDomainSlugs,  Map<String, String> skillLevels)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String id,  String? displayName,  String themePref,  int dailyGoalLessons,  bool sound,  bool haptics,  DateTime? createdAt,  DateTime? seededAt,  List<String> selectedDomainSlugs,  Map<String, String> skillLevels,  int totalXp,  int currentStreak,  int longestStreak,  DateTime? lastActiveDate)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _UserProfile() when $default != null:
-return $default(_that.id,_that.displayName,_that.themePref,_that.dailyGoalLessons,_that.sound,_that.haptics,_that.createdAt,_that.seededAt,_that.selectedDomainSlugs,_that.skillLevels);case _:
+return $default(_that.id,_that.displayName,_that.themePref,_that.dailyGoalLessons,_that.sound,_that.haptics,_that.createdAt,_that.seededAt,_that.selectedDomainSlugs,_that.skillLevels,_that.totalXp,_that.currentStreak,_that.longestStreak,_that.lastActiveDate);case _:
   return orElse();
 
 }
@@ -183,10 +187,10 @@ return $default(_that.id,_that.displayName,_that.themePref,_that.dailyGoalLesson
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String? displayName,  String themePref,  int dailyGoalLessons,  bool sound,  bool haptics,  DateTime? createdAt,  DateTime? seededAt,  List<String> selectedDomainSlugs,  Map<String, String> skillLevels)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String id,  String? displayName,  String themePref,  int dailyGoalLessons,  bool sound,  bool haptics,  DateTime? createdAt,  DateTime? seededAt,  List<String> selectedDomainSlugs,  Map<String, String> skillLevels,  int totalXp,  int currentStreak,  int longestStreak,  DateTime? lastActiveDate)  $default,) {final _that = this;
 switch (_that) {
 case _UserProfile():
-return $default(_that.id,_that.displayName,_that.themePref,_that.dailyGoalLessons,_that.sound,_that.haptics,_that.createdAt,_that.seededAt,_that.selectedDomainSlugs,_that.skillLevels);case _:
+return $default(_that.id,_that.displayName,_that.themePref,_that.dailyGoalLessons,_that.sound,_that.haptics,_that.createdAt,_that.seededAt,_that.selectedDomainSlugs,_that.skillLevels,_that.totalXp,_that.currentStreak,_that.longestStreak,_that.lastActiveDate);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -203,10 +207,10 @@ return $default(_that.id,_that.displayName,_that.themePref,_that.dailyGoalLesson
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String? displayName,  String themePref,  int dailyGoalLessons,  bool sound,  bool haptics,  DateTime? createdAt,  DateTime? seededAt,  List<String> selectedDomainSlugs,  Map<String, String> skillLevels)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String id,  String? displayName,  String themePref,  int dailyGoalLessons,  bool sound,  bool haptics,  DateTime? createdAt,  DateTime? seededAt,  List<String> selectedDomainSlugs,  Map<String, String> skillLevels,  int totalXp,  int currentStreak,  int longestStreak,  DateTime? lastActiveDate)?  $default,) {final _that = this;
 switch (_that) {
 case _UserProfile() when $default != null:
-return $default(_that.id,_that.displayName,_that.themePref,_that.dailyGoalLessons,_that.sound,_that.haptics,_that.createdAt,_that.seededAt,_that.selectedDomainSlugs,_that.skillLevels);case _:
+return $default(_that.id,_that.displayName,_that.themePref,_that.dailyGoalLessons,_that.sound,_that.haptics,_that.createdAt,_that.seededAt,_that.selectedDomainSlugs,_that.skillLevels,_that.totalXp,_that.currentStreak,_that.longestStreak,_that.lastActiveDate);case _:
   return null;
 
 }
@@ -218,7 +222,7 @@ return $default(_that.id,_that.displayName,_that.themePref,_that.dailyGoalLesson
 @JsonSerializable()
 
 class _UserProfile implements UserProfile {
-  const _UserProfile({this.id = 'user', this.displayName, this.themePref = 'system', this.dailyGoalLessons = 2, this.sound = true, this.haptics = true, this.createdAt, this.seededAt, final  List<String> selectedDomainSlugs = const <String>[], final  Map<String, String> skillLevels = const <String, String>{}}): _selectedDomainSlugs = selectedDomainSlugs,_skillLevels = skillLevels;
+  const _UserProfile({this.id = 'user', this.displayName, this.themePref = 'system', this.dailyGoalLessons = 2, this.sound = true, this.haptics = true, this.createdAt, this.seededAt, final  List<String> selectedDomainSlugs = const <String>[], final  Map<String, String> skillLevels = const <String, String>{}, this.totalXp = 0, this.currentStreak = 0, this.longestStreak = 0, this.lastActiveDate}): _selectedDomainSlugs = selectedDomainSlugs,_skillLevels = skillLevels;
   factory _UserProfile.fromJson(Map<String, dynamic> json) => _$UserProfileFromJson(json);
 
 @override@JsonKey() final  String id;
@@ -243,6 +247,10 @@ class _UserProfile implements UserProfile {
   return EqualUnmodifiableMapView(_skillLevels);
 }
 
+@override@JsonKey() final  int totalXp;
+@override@JsonKey() final  int currentStreak;
+@override@JsonKey() final  int longestStreak;
+@override final  DateTime? lastActiveDate;
 
 /// Create a copy of UserProfile
 /// with the given fields replaced by the non-null parameter values.
@@ -257,16 +265,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _UserProfile&&(identical(other.id, id) || other.id == id)&&(identical(other.displayName, displayName) || other.displayName == displayName)&&(identical(other.themePref, themePref) || other.themePref == themePref)&&(identical(other.dailyGoalLessons, dailyGoalLessons) || other.dailyGoalLessons == dailyGoalLessons)&&(identical(other.sound, sound) || other.sound == sound)&&(identical(other.haptics, haptics) || other.haptics == haptics)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.seededAt, seededAt) || other.seededAt == seededAt)&&const DeepCollectionEquality().equals(other._selectedDomainSlugs, _selectedDomainSlugs)&&const DeepCollectionEquality().equals(other._skillLevels, _skillLevels));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _UserProfile&&(identical(other.id, id) || other.id == id)&&(identical(other.displayName, displayName) || other.displayName == displayName)&&(identical(other.themePref, themePref) || other.themePref == themePref)&&(identical(other.dailyGoalLessons, dailyGoalLessons) || other.dailyGoalLessons == dailyGoalLessons)&&(identical(other.sound, sound) || other.sound == sound)&&(identical(other.haptics, haptics) || other.haptics == haptics)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.seededAt, seededAt) || other.seededAt == seededAt)&&const DeepCollectionEquality().equals(other._selectedDomainSlugs, _selectedDomainSlugs)&&const DeepCollectionEquality().equals(other._skillLevels, _skillLevels)&&(identical(other.totalXp, totalXp) || other.totalXp == totalXp)&&(identical(other.currentStreak, currentStreak) || other.currentStreak == currentStreak)&&(identical(other.longestStreak, longestStreak) || other.longestStreak == longestStreak)&&(identical(other.lastActiveDate, lastActiveDate) || other.lastActiveDate == lastActiveDate));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,displayName,themePref,dailyGoalLessons,sound,haptics,createdAt,seededAt,const DeepCollectionEquality().hash(_selectedDomainSlugs),const DeepCollectionEquality().hash(_skillLevels));
+int get hashCode => Object.hash(runtimeType,id,displayName,themePref,dailyGoalLessons,sound,haptics,createdAt,seededAt,const DeepCollectionEquality().hash(_selectedDomainSlugs),const DeepCollectionEquality().hash(_skillLevels),totalXp,currentStreak,longestStreak,lastActiveDate);
 
 @override
 String toString() {
-  return 'UserProfile(id: $id, displayName: $displayName, themePref: $themePref, dailyGoalLessons: $dailyGoalLessons, sound: $sound, haptics: $haptics, createdAt: $createdAt, seededAt: $seededAt, selectedDomainSlugs: $selectedDomainSlugs, skillLevels: $skillLevels)';
+  return 'UserProfile(id: $id, displayName: $displayName, themePref: $themePref, dailyGoalLessons: $dailyGoalLessons, sound: $sound, haptics: $haptics, createdAt: $createdAt, seededAt: $seededAt, selectedDomainSlugs: $selectedDomainSlugs, skillLevels: $skillLevels, totalXp: $totalXp, currentStreak: $currentStreak, longestStreak: $longestStreak, lastActiveDate: $lastActiveDate)';
 }
 
 
@@ -277,7 +285,7 @@ abstract mixin class _$UserProfileCopyWith<$Res> implements $UserProfileCopyWith
   factory _$UserProfileCopyWith(_UserProfile value, $Res Function(_UserProfile) _then) = __$UserProfileCopyWithImpl;
 @override @useResult
 $Res call({
- String id, String? displayName, String themePref, int dailyGoalLessons, bool sound, bool haptics, DateTime? createdAt, DateTime? seededAt, List<String> selectedDomainSlugs, Map<String, String> skillLevels
+ String id, String? displayName, String themePref, int dailyGoalLessons, bool sound, bool haptics, DateTime? createdAt, DateTime? seededAt, List<String> selectedDomainSlugs, Map<String, String> skillLevels, int totalXp, int currentStreak, int longestStreak, DateTime? lastActiveDate
 });
 
 
@@ -294,7 +302,7 @@ class __$UserProfileCopyWithImpl<$Res>
 
 /// Create a copy of UserProfile
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? displayName = freezed,Object? themePref = null,Object? dailyGoalLessons = null,Object? sound = null,Object? haptics = null,Object? createdAt = freezed,Object? seededAt = freezed,Object? selectedDomainSlugs = null,Object? skillLevels = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? id = null,Object? displayName = freezed,Object? themePref = null,Object? dailyGoalLessons = null,Object? sound = null,Object? haptics = null,Object? createdAt = freezed,Object? seededAt = freezed,Object? selectedDomainSlugs = null,Object? skillLevels = null,Object? totalXp = null,Object? currentStreak = null,Object? longestStreak = null,Object? lastActiveDate = freezed,}) {
   return _then(_UserProfile(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,displayName: freezed == displayName ? _self.displayName : displayName // ignore: cast_nullable_to_non_nullable
@@ -306,7 +314,11 @@ as bool,createdAt: freezed == createdAt ? _self.createdAt : createdAt // ignore:
 as DateTime?,seededAt: freezed == seededAt ? _self.seededAt : seededAt // ignore: cast_nullable_to_non_nullable
 as DateTime?,selectedDomainSlugs: null == selectedDomainSlugs ? _self._selectedDomainSlugs : selectedDomainSlugs // ignore: cast_nullable_to_non_nullable
 as List<String>,skillLevels: null == skillLevels ? _self._skillLevels : skillLevels // ignore: cast_nullable_to_non_nullable
-as Map<String, String>,
+as Map<String, String>,totalXp: null == totalXp ? _self.totalXp : totalXp // ignore: cast_nullable_to_non_nullable
+as int,currentStreak: null == currentStreak ? _self.currentStreak : currentStreak // ignore: cast_nullable_to_non_nullable
+as int,longestStreak: null == longestStreak ? _self.longestStreak : longestStreak // ignore: cast_nullable_to_non_nullable
+as int,lastActiveDate: freezed == lastActiveDate ? _self.lastActiveDate : lastActiveDate // ignore: cast_nullable_to_non_nullable
+as DateTime?,
   ));
 }
 

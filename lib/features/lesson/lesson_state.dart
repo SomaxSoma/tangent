@@ -1,3 +1,4 @@
+import '../../data/models/attempt.dart';
 import '../../data/models/exercise.dart';
 import '../../data/models/topic.dart';
 
@@ -27,6 +28,7 @@ class LessonState {
     this.currentResponse,
     this.feedback,
     this.correct = 0,
+    this.attempts = const <ExerciseAttempt>[],
   });
 
   final Topic topic;
@@ -44,6 +46,10 @@ class LessonState {
   /// Running count of correct answers in this lesson session.
   final int correct;
 
+  /// Per-exercise attempts captured during this session. Persisted as a
+  /// batch when the lesson transitions to [LessonStage.done].
+  final List<ExerciseAttempt> attempts;
+
   Exercise get currentExercise => topic.exercises[exerciseIndex];
   int get total => topic.exercises.length;
   bool get isLastExercise => exerciseIndex >= topic.exercises.length - 1;
@@ -54,6 +60,7 @@ class LessonState {
     Object? currentResponse = _sentinel,
     ExerciseFeedback? feedback = _sentinelFeedback,
     int? correct,
+    List<ExerciseAttempt>? attempts,
   }) {
     return LessonState(
       topic: topic,
@@ -64,6 +71,7 @@ class LessonState {
           : currentResponse,
       feedback: identical(feedback, _sentinelFeedback) ? this.feedback : feedback,
       correct: correct ?? this.correct,
+      attempts: attempts ?? this.attempts,
     );
   }
 }

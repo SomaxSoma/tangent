@@ -6,7 +6,7 @@ part of 'lesson_controller.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$lessonControllerHash() => r'd596197a9e294b1dac82ad0ba9869a020f5be35e';
+String _$lessonControllerHash() => r'7918fd165c664c27d8b53e752aec8fbe627074bf';
 
 /// Copied from Dart SDK
 class _SystemHash {

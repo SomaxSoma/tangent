@@ -29,6 +29,12 @@ _UserProfile _$UserProfileFromJson(Map<String, dynamic> json) => _UserProfile(
         (k, e) => MapEntry(k, e as String),
       ) ??
       const <String, String>{},
+  totalXp: (json['totalXp'] as num?)?.toInt() ?? 0,
+  currentStreak: (json['currentStreak'] as num?)?.toInt() ?? 0,
+  longestStreak: (json['longestStreak'] as num?)?.toInt() ?? 0,
+  lastActiveDate: json['lastActiveDate'] == null
+      ? null
+      : DateTime.parse(json['lastActiveDate'] as String),
 );
 
 Map<String, dynamic> _$UserProfileToJson(_UserProfile instance) =>
@@ -43,4 +49,8 @@ Map<String, dynamic> _$UserProfileToJson(_UserProfile instance) =>
       'seededAt': instance.seededAt?.toIso8601String(),
       'selectedDomainSlugs': instance.selectedDomainSlugs,
       'skillLevels': instance.skillLevels,
+      'totalXp': instance.totalXp,
+      'currentStreak': instance.currentStreak,
+      'longestStreak': instance.longestStreak,
+      'lastActiveDate': instance.lastActiveDate?.toIso8601String(),
     };
