@@ -6,6 +6,7 @@ import '../../core/theme/theme.dart';
 import '../../data/models/module.dart';
 import '../../data/models/progress.dart';
 import '../../data/repositories/progress_repository.dart';
+import '../checkpoint/providers.dart';
 import 'providers.dart';
 import 'widgets/module_card.dart';
 import 'widgets/path_node.dart';
@@ -59,8 +60,11 @@ class PathScreen extends ConsumerWidget {
             progressAsync.valueOrNull ?? const <String, UserProgress>{};
         return ListView.builder(
           padding: const EdgeInsets.only(top: 4, bottom: 24),
-          itemCount: modules.length,
+          itemCount: modules.length + 1,
           itemBuilder: (BuildContext context, int i) {
+            if (i == modules.length) {
+              return _CheckpointTile(domainSlug: domainSlug);
+            }
             final Module m = modules[i];
             final List<NodeState> states = _statesFor(m, progress);
             return ModuleCard(
@@ -93,5 +97,76 @@ class PathScreen extends ConsumerWidget {
       }
     }
     return out;
+  }
+}
+
+/// Per-domain checkpoint card at the foot of the path. Locked until every
+/// topic in the domain reaches mastery >= 2; ready state offers a CTA
+/// that pushes to the [CheckpointScreen].
+class _CheckpointTile extends ConsumerWidget {
+  const _CheckpointTile({required this.domainSlug});
+  final String domainSlug;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final ThemeData theme = Theme.of(context);
+    final AsyncValue<bool> readyAsync =
+        ref.watch(checkpointReadyProvider(domainSlug));
+    final bool ready = readyAsync.valueOrNull ?? false;
+
+    final Color border = ready ? theme.colorScheme.primary : theme.dividerColor;
+    final Color bg = ready ? theme.accentSoft : theme.codeBg;
+
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+      padding: const EdgeInsets.fromLTRB(18, 18, 18, 18),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: border, width: ready ? 2 : 1),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          Row(
+            children: <Widget>[
+              Icon(
+                ready ? Icons.shield_rounded : Icons.shield_outlined,
+                color: ready ? theme.colorScheme.primary : theme.inkMuted,
+                size: 22,
+              ),
+              const SizedBox(width: 8),
+              Text('Checkpoint', style: theme.textTheme.headlineSmall),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(
+            ready
+                ? 'Mixed test of every topic in this domain. Pass it and the next domain feels earned.'
+                : 'Reach mastery 2 on every topic in this domain to unlock.',
+            style: theme.textTheme.bodyMedium?.copyWith(color: theme.inkMuted),
+          ),
+          const SizedBox(height: 14),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton(
+              onPressed: ready
+                  ? () => context.push('/checkpoint/$domainSlug')
+                  : null,
+              style: FilledButton.styleFrom(
+                backgroundColor: theme.colorScheme.primary,
+                foregroundColor: theme.colorScheme.onPrimary,
+                disabledBackgroundColor: theme.dividerColor,
+                disabledForegroundColor: theme.inkMuted,
+                minimumSize: const Size.fromHeight(48),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(14)),
+              ),
+              child: Text(ready ? 'Take checkpoint' : 'Locked'),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 }

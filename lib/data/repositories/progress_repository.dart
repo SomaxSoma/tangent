@@ -193,3 +193,20 @@ Future<Set<DateTime>> activeDays(Ref ref) {
   ref.watch(currentProfileProvider);
   return ref.watch(progressRepositoryProvider).activeDaysSince();
 }
+
+/// Recent incorrect attempts (most recent first), deduped by topic so the
+/// feed surfaces unique weak spots rather than flooding from one topic.
+@riverpod
+Future<List<ExerciseAttempt>> recentMistakes(Ref ref, {int limit = 10}) async {
+  ref.watch(currentProfileProvider);
+  final List<ExerciseAttempt> raw =
+      await ref.watch(progressRepositoryProvider).recentMistakes(limit: 50);
+  final Set<String> seen = <String>{};
+  final List<ExerciseAttempt> out = <ExerciseAttempt>[];
+  for (final ExerciseAttempt a in raw) {
+    if (!seen.add(a.topicId)) continue;
+    out.add(a);
+    if (out.length >= limit) break;
+  }
+  return out;
+}

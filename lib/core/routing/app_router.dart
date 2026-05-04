@@ -5,6 +5,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../data/models/profile.dart';
 import '../../data/repositories/profile_repository.dart';
+import '../../features/checkpoint/checkpoint_screen.dart';
 import '../../features/home/home_shell.dart';
 import '../../features/lesson/lesson_screen.dart';
 import '../../features/onboarding/onboarding_screen.dart';
@@ -61,6 +62,12 @@ GoRouter appRouter(Ref ref) {
         path: Routes.lesson,
         builder: (BuildContext _, GoRouterState state) => LessonScreen(
           topicId: state.pathParameters['topicId'] ?? '',
+        ),
+      ),
+      GoRoute(
+        path: Routes.checkpoint,
+        builder: (BuildContext _, GoRouterState state) => CheckpointScreen(
+          domainSlug: state.pathParameters['domainSlug'] ?? '',
         ),
       ),
     ],

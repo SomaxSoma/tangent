@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../core/theme/theme.dart';
+import '../../data/models/attempt.dart';
 import '../../data/models/profile.dart';
 import '../../data/models/progress.dart';
+import '../../data/models/topic.dart';
+import '../../data/repositories/content_repository.dart';
 import '../../data/repositories/profile_repository.dart';
 import '../../data/repositories/progress_repository.dart';
 
@@ -41,9 +45,131 @@ class ProgressScreen extends ConsumerWidget {
           _MasteryByDomain(
             progress: progressAsync.valueOrNull ?? const <String, UserProgress>{},
           ),
+          const SizedBox(height: 24),
+          _SectionLabel(text: 'RECENT MISTAKES'),
+          const SizedBox(height: 8),
+          const _MistakesFeed(),
         ],
       ),
     );
+  }
+}
+
+class _MistakesFeed extends ConsumerWidget {
+  const _MistakesFeed();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final ThemeData theme = Theme.of(context);
+    final AsyncValue<List<ExerciseAttempt>> async =
+        ref.watch(recentMistakesProvider());
+
+    return async.when(
+      loading: () => const Padding(
+        padding: EdgeInsets.symmetric(vertical: 24),
+        child: Center(child: CircularProgressIndicator()),
+      ),
+      error: (Object e, _) => Text(
+        'Couldn\'t load: $e',
+        style: theme.textTheme.bodyMedium
+            ?.copyWith(color: theme.colorScheme.error),
+      ),
+      data: (List<ExerciseAttempt> attempts) {
+        if (attempts.isEmpty) {
+          return Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: theme.codeBg,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: theme.dividerColor),
+            ),
+            child: Text(
+              'No mistakes yet — they\'ll show up here so you can revisit weak spots.',
+              style: theme.textTheme.bodyMedium
+                  ?.copyWith(color: theme.inkMuted),
+            ),
+          );
+        }
+        return Column(
+          children: <Widget>[
+            for (final ExerciseAttempt a in attempts) ...<Widget>[
+              _MistakeRow(attempt: a),
+              const SizedBox(height: 8),
+            ],
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _MistakeRow extends ConsumerWidget {
+  const _MistakeRow({required this.attempt});
+  final ExerciseAttempt attempt;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final ThemeData theme = Theme.of(context);
+    final ContentRepository repo = ref.watch(contentRepositoryProvider);
+
+    return FutureBuilder<Topic?>(
+      future: repo.topicById(attempt.topicId),
+      builder: (BuildContext context, AsyncSnapshot<Topic?> snap) {
+        final String title = snap.data?.title ?? attempt.topicId;
+        return InkWell(
+          onTap: () => context.push('/lesson/${attempt.topicId}'),
+          borderRadius: BorderRadius.circular(14),
+          child: Container(
+            padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+            decoration: BoxDecoration(
+              color: theme.colorScheme.surface,
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: theme.dividerColor),
+            ),
+            child: Row(
+              children: <Widget>[
+                Container(
+                  width: 32,
+                  height: 32,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: theme.colorScheme.error.withValues(alpha: 0.10),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(Icons.close_rounded,
+                      size: 16, color: theme.colorScheme.error),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(title, style: theme.textTheme.titleMedium),
+                      const SizedBox(height: 2),
+                      Text(
+                        _relative(attempt.attemptedAt),
+                        style: theme.textTheme.labelMedium
+                            ?.copyWith(color: theme.inkMuted),
+                      ),
+                    ],
+                  ),
+                ),
+                Icon(Icons.chevron_right_rounded, color: theme.inkMuted),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  String _relative(DateTime t) {
+    final Duration d = DateTime.now().difference(t);
+    if (d.inMinutes < 1) return 'just now';
+    if (d.inHours < 1) return '${d.inMinutes}m ago';
+    if (d.inDays < 1) return '${d.inHours}h ago';
+    if (d.inDays < 7) return '${d.inDays}d ago';
+    return '${(d.inDays / 7).floor()}w ago';
   }
 }
 
