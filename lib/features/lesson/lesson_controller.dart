@@ -1,5 +1,6 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../../core/constants/gamification.dart';
 import '../../data/models/attempt.dart';
 import '../../data/models/exercise.dart';
 import '../../data/models/topic.dart';
@@ -12,10 +13,6 @@ import 'grading.dart';
 import 'lesson_state.dart';
 
 part 'lesson_controller.g.dart';
-
-/// XP awarded for completing one topic lesson. Centralized here so Phase 5
-/// Review/Checkpoint can reference the same constant when those land.
-const int kXpPerLesson = 10;
 
 /// Per-topic lesson session. Family-keyed by topicId so each topic has
 /// independent state — moving between lessons doesn't lose progress on a
@@ -141,6 +138,9 @@ class LessonController extends _$LessonController {
       await profileRepo.touchStreak();
 
       ref.invalidate(currentProfileProvider);
+      ref.invalidate(allProgressProvider);
+      ref.invalidate(xpEarnedTodayProvider);
+      ref.invalidate(activeDaysProvider);
     } catch (_) {
       // Best-effort persistence; the user-facing flow has already advanced.
       // A real telemetry hook would log this in Phase 6.

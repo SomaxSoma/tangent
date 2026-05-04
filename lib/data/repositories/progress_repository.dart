@@ -2,9 +2,11 @@ import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../../core/constants/gamification.dart';
 import '../db/database.dart';
 import '../models/attempt.dart';
 import '../models/progress.dart';
+import 'profile_repository.dart';
 
 part 'progress_repository.g.dart';
 
@@ -26,6 +28,40 @@ class ProgressRepository {
           ..where(($UserProgressTTable p) => p.topicId.isIn(topicIds)))
         .get();
     return rows.map(_toProgress).toList();
+  }
+
+  Future<List<UserProgress>> all() async {
+    final List<ProgressRow> rows = await _db.select(_db.userProgressT).get();
+    return rows.map(_toProgress).toList();
+  }
+
+  /// XP earned today, derived from [UserProgress.lastAttemptAt]. Counts
+  /// topics that completed at least one lesson session in the calendar day,
+  /// each worth [kXpPerLesson]. Approximation that matches what we actually
+  /// award at lesson completion (vs. raw attempt counts).
+  Future<int> xpEarnedToday({DateTime? now}) async {
+    final DateTime n = now ?? DateTime.now();
+    final DateTime start = DateTime(n.year, n.month, n.day);
+    final List<ProgressRow> rows = await (_db.select(_db.userProgressT)
+          ..where(($UserProgressTTable p) =>
+              p.lastAttemptAt.isBiggerOrEqualValue(start)))
+        .get();
+    return rows.length * kXpPerLesson;
+  }
+
+  /// Distinct calendar days with at least one attempt in the trailing
+  /// [days] window. Used by Progress's streak calendar.
+  Future<Set<DateTime>> activeDaysSince({int days = 14}) async {
+    final DateTime cutoff =
+        DateTime.now().subtract(Duration(days: days));
+    final List<AttemptRow> rows = await (_db.select(_db.exerciseAttempts)
+          ..where(($ExerciseAttemptsTable a) =>
+              a.attemptedAt.isBiggerOrEqualValue(cutoff)))
+        .get();
+    return <DateTime>{
+      for (final AttemptRow r in rows)
+        DateTime(r.attemptedAt.year, r.attemptedAt.month, r.attemptedAt.day),
+    };
   }
 
   Future<void> upsert(UserProgress p) =>
@@ -129,3 +165,31 @@ class ProgressRepository {
 @Riverpod(keepAlive: true)
 ProgressRepository progressRepository(Ref ref) =>
     ProgressRepository(ref.watch(appDatabaseProvider));
+
+/// Map of topicId -> [UserProgress] for every topic the user has touched.
+/// Re-fetches when the profile changes (lesson completion invalidates the
+/// profile, which also invalidates this).
+@riverpod
+Future<Map<String, UserProgress>> allProgress(Ref ref) async {
+  // Subscribe to profile updates so this rebuilds after lesson completion.
+  ref.watch(currentProfileProvider);
+  final List<UserProgress> rows =
+      await ref.watch(progressRepositoryProvider).all();
+  return <String, UserProgress>{
+    for (final UserProgress p in rows) p.topicId: p,
+  };
+}
+
+/// XP earned today, recomputed when profile changes (lesson completion).
+@riverpod
+Future<int> xpEarnedToday(Ref ref) {
+  ref.watch(currentProfileProvider);
+  return ref.watch(progressRepositoryProvider).xpEarnedToday();
+}
+
+/// Set of calendar days with activity in the trailing 14 days.
+@riverpod
+Future<Set<DateTime>> activeDays(Ref ref) {
+  ref.watch(currentProfileProvider);
+  return ref.watch(progressRepositoryProvider).activeDaysSince();
+}

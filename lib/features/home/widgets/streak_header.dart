@@ -1,29 +1,35 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/constants/gamification.dart';
 import '../../../core/theme/theme.dart';
+import '../../../data/models/profile.dart';
+import '../../../data/repositories/profile_repository.dart';
+import '../../../data/repositories/progress_repository.dart';
 
-/// Top strip on Home: streak flame, XP today, daily-goal progress.
-/// MVP renders placeholder zeroes — Phase 5 will wire real values.
-class StreakHeader extends StatelessWidget {
-  const StreakHeader({
-    this.streakDays = 0,
-    this.xpToday = 0,
-    this.dailyGoalLessons = 2,
-    this.lessonsToday = 0,
-    super.key,
-  });
-
-  final int streakDays;
-  final int xpToday;
-  final int dailyGoalLessons;
-  final int lessonsToday;
+/// Top strip on the Path tab: streak flame, XP earned today, daily-goal
+/// progress ring. Self-watching — reads `currentProfileProvider` for
+/// streak, `xpEarnedTodayProvider` for today's XP, and derives lessons
+/// completed today from `xpToday ÷ kXpPerLesson`.
+class StreakHeader extends ConsumerWidget {
+  const StreakHeader({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final ThemeData theme = Theme.of(context);
-    final double progress = dailyGoalLessons == 0
+    final UserProfile? profile =
+        ref.watch(currentProfileProvider).valueOrNull;
+    final AsyncValue<int> xpAsync = ref.watch(xpEarnedTodayProvider);
+
+    final int streakDays = profile?.currentStreak ?? 0;
+    final int xpToday = xpAsync.valueOrNull ?? 0;
+    final int dailyGoal = profile?.dailyGoalLessons ?? 2;
+    // Lessons today derived from XP — every completed lesson awards exactly
+    // [kXpPerLesson], so the integer division is exact.
+    final int lessonsToday = xpToday ~/ kXpPerLesson;
+    final double progress = dailyGoal == 0
         ? 0
-        : (lessonsToday / dailyGoalLessons).clamp(0.0, 1.0);
+        : (lessonsToday / dailyGoal).clamp(0.0, 1.0);
 
     return Container(
       margin: const EdgeInsets.fromLTRB(20, 8, 20, 8),
@@ -38,19 +44,20 @@ class StreakHeader extends StatelessWidget {
             icon: Icons.local_fire_department,
             value: '$streakDays',
             label: streakDays == 1 ? 'day' : 'days',
-            tone: streakDays > 0
-                ? theme.colorScheme.primary
-                : theme.inkMuted,
+            tone: streakDays > 0 ? theme.colorScheme.primary : theme.inkMuted,
           ),
           const SizedBox(width: 12),
           _Pill(
             icon: Icons.bolt_outlined,
             value: '$xpToday',
             label: 'XP today',
-            tone: theme.inkMuted,
+            tone: xpToday > 0 ? theme.colorScheme.onSurface : theme.inkMuted,
           ),
           const Spacer(),
-          _GoalRing(progress: progress, label: '$lessonsToday/$dailyGoalLessons'),
+          _GoalRing(
+            progress: progress,
+            label: '$lessonsToday/$dailyGoal',
+          ),
         ],
       ),
     );

@@ -5,10 +5,9 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../data/models/profile.dart';
 import '../../data/repositories/profile_repository.dart';
-import '../../features/home/home_screen.dart';
+import '../../features/home/home_shell.dart';
 import '../../features/lesson/lesson_screen.dart';
 import '../../features/onboarding/onboarding_screen.dart';
-import '../../features/settings/settings_screen.dart';
 import 'routes.dart';
 
 part 'app_router.g.dart';
@@ -52,7 +51,7 @@ GoRouter appRouter(Ref ref) {
     routes: <RouteBase>[
       GoRoute(
         path: Routes.home,
-        builder: (_, _) => const HomeScreen(),
+        builder: (_, _) => const HomeShell(),
       ),
       GoRoute(
         path: Routes.onboarding,
@@ -63,10 +62,6 @@ GoRouter appRouter(Ref ref) {
         builder: (BuildContext _, GoRouterState state) => LessonScreen(
           topicId: state.pathParameters['topicId'] ?? '',
         ),
-      ),
-      GoRoute(
-        path: Routes.settings,
-        builder: (_, _) => const SettingsScreen(),
       ),
     ],
   );
