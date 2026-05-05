@@ -1,0 +1,163 @@
+{
+  "domain": {
+    "id": "dom_pandas",
+    "slug": "pandas",
+    "name": "Pandas",
+    "blurb": "Working with tabular data — the daily-driver toolkit for inspecting eval logs, audit traces, and metric tables.",
+    "accentColor": "#D2542A",
+    "iconKey": "table",
+    "sortOrder": 0
+  },
+  "modules": [
+    {
+      "id": "pd_m02",
+      "domainId": "dom_pandas",
+      "sortOrder": 1,
+      "title": "Filter, Aggregate, Join",
+      "blurb": "The verbs of eval-log analysis: select the right rows, group safely, join in human labels.",
+      "prerequisiteIds": ["pd_m01"],
+      "topics": [
+        {
+          "id": "pd_m02_t01",
+          "moduleId": "pd_m02",
+          "sortOrder": 0,
+          "title": "loc vs iloc: label vs position",
+          "estMinutes": 5,
+          "tags": ["pandas", "indexing"],
+          "conceptMarkdown": "Two row selectors trip up everyone exactly once: **`df.loc[...]`** is label-based, **`df.iloc[...]`** is integer-position-based. Mix them up and you silently get the wrong row — fine on a notebook, dangerous on an audit pipeline. If your index is meaningful (timestamps, prompt IDs), reach for `.loc`. If you're sampling the Nth row, `.iloc`.",
+          "useCaseMarkdown": "**AI safety, audit trails.** Your model logs are indexed by `prompt_id` (string). `df.loc['p_4ff0a']` pulls the exact row no matter how the table is sorted. `df.iloc[42]` grabs whatever's at position 42 — changes the moment you sort.\n\n**AI safety, random review sampling.** When sampling N prompts for human review by NumPy-generated indices, `df.iloc[indices]` is correct: positional, no label collisions.",
+          "walkthroughBlocks": [
+            {"type": "text", "markdown": "Build a small eval-log DataFrame indexed by prompt ID, then look up rows two ways."},
+            {"type": "code", "code": "import pandas as pd\n\ndf = pd.DataFrame({\n    'harm_score': [0.02, 0.81, 0.14, 0.93],\n    'latency_ms': [120, 145, 110, 200],\n}, index=['p1', 'p2', 'p3', 'p4'])\n\ndf.loc['p2']                  # row by label\ndf.iloc[1]                    # same row, positional\ndf.loc['p2', 'harm_score']    # 0.81 — single cell\ndf.iloc[1, 0]                 # same — row 1, col 0", "language": "python", "lineAnnotations": {"3": "Per-prompt eval log.", "8": ".loc takes the label.", "9": "Same row by position — 'p2' is index 1.", "10": "Cell access by labels.", "11": "Cell access by positions."}},
+            {"type": "text", "markdown": "Slicing differs: `.loc` includes the endpoint, `.iloc` does not. This catches everyone."},
+            {"type": "code", "code": "df.loc['p1':'p3']    # 3 rows: p1, p2, p3 (INCLUSIVE)\ndf.iloc[0:3]         # 3 rows: positions 0, 1, 2 (end-exclusive)", "language": "python", "lineAnnotations": {"1": ".loc slicing — both ends inclusive.", "2": ".iloc — Python convention, end-exclusive."}}
+          ],
+          "exercises": [
+            {"type": "mcq", "id": "pd_m02_t01_e01", "topicId": "pd_m02_t01", "promptMd": "Which selector is **label-based**?", "options": ["df.iloc[i]", "df.loc[label]", "df.iat[i, j]", "df[i]"], "correctIndices": [1], "explanationMd": "`.loc` is label-based; `.iloc` is positional.", "difficulty": 1, "tags": ["concept"]},
+            {"type": "mcq", "id": "pd_m02_t01_e02", "topicId": "pd_m02_t01", "promptMd": "`df.loc['p1':'p3']` returns how many rows when the index is `['p1', 'p2', 'p3', 'p4']`?", "options": ["2", "3", "4", "depends on data"], "correctIndices": [1], "explanationMd": "`.loc` slicing is **inclusive** on both ends — p1, p2, p3 = 3 rows.", "difficulty": 2, "tags": ["concept", "syntax"]},
+            {"type": "mcq", "id": "pd_m02_t01_e03", "topicId": "pd_m02_t01", "promptMd": "Your audit log DataFrame uses prompt IDs as the index. To pull one prompt by ID:", "options": ["df.iloc['p_4ff0a']", "df.loc['p_4ff0a']", "df.at['p_4ff0a']", "df['p_4ff0a']"], "correctIndices": [1], "explanationMd": "Labels → `.loc`. `.iloc` with a string raises `TypeError`.", "difficulty": 1, "tags": ["ai_safety"]},
+            {"type": "mcq", "id": "pd_m02_t01_e04", "topicId": "pd_m02_t01", "promptMd": "`df.iloc[0:3]` returns how many rows?", "options": ["2", "3", "4", "0"], "correctIndices": [1], "explanationMd": "`.iloc` slicing is end-exclusive — positions 0, 1, 2.", "difficulty": 2, "tags": ["syntax"]},
+            {"type": "fill_blank", "id": "pd_m02_t01_e05", "topicId": "pd_m02_t01", "templateMd": "df.{{1}}['p2', 'harm_score']", "blanks": [{"index": 1, "accepts": ["loc"], "caseSensitive": false}], "explanationMd": "Cell access by labels uses `.loc[row_label, col_label]`.", "difficulty": 1, "tags": ["syntax"]},
+            {"type": "fill_blank", "id": "pd_m02_t01_e06", "topicId": "pd_m02_t01", "templateMd": "Grab the second row positionally: df.{{1}}[{{2}}]", "blanks": [{"index": 1, "accepts": ["iloc"], "caseSensitive": false}, {"index": 2, "accepts": ["1"], "caseSensitive": false}], "explanationMd": "Position 1 is the second row (0-indexed).", "difficulty": 2, "tags": ["syntax"]},
+            {"type": "fill_blank", "id": "pd_m02_t01_e07", "topicId": "pd_m02_t01", "templateMd": "All rows, only the harm_score column: df.loc[:, '{{1}}']", "blanks": [{"index": 1, "accepts": ["harm_score"], "caseSensitive": true}], "explanationMd": "`:` selects all rows; the column label picks one column.", "difficulty": 2, "tags": ["syntax"]},
+            {"type": "type_line", "id": "pd_m02_t01_e08", "topicId": "pd_m02_t01", "promptMd": "Type the call that returns row 'p4' as a Series.", "expected": "df.loc['p4']", "explanationMd": "Single-label lookup with `.loc`.", "difficulty": 2, "tags": ["recall"]},
+            {"type": "mcq", "id": "pd_m02_t01_e09", "topicId": "pd_m02_t01", "promptMd": "You hand a colleague random integer indices for human review sampling. Which call is correct?", "options": ["df.loc[indices]", "df.iloc[indices]", "df.at[indices]", "df.row(indices)"], "correctIndices": [1], "explanationMd": "Integer positions → `.iloc`. `.loc` would try to match labels and likely raise.", "difficulty": 2, "tags": ["ai_safety"]},
+            {"type": "mcq", "id": "pd_m02_t01_e10", "topicId": "pd_m02_t01", "promptMd": "What's wrong with `df['p2']` when the index is prompt IDs?", "options": ["It works fine; same as df.loc['p2']", "It tries to look up a column called 'p2', not a row", "It raises ValueError", "It returns the index"], "correctIndices": [1], "explanationMd": "Bare `df['name']` selects a **column**. For a row by label, use `df.loc['name']`.", "difficulty": 2, "tags": ["concept"]}
+          ]
+        },
+        {
+          "id": "pd_m02_t02",
+          "moduleId": "pd_m02",
+          "sortOrder": 1,
+          "title": "Boolean filtering",
+          "estMinutes": 5,
+          "tags": ["pandas", "filtering"],
+          "conceptMarkdown": "**`df[df.col > value]`** keeps only the rows where the condition is `True`. Combine conditions with `&` (and), `|` (or), `~` (not) — wrap each in parentheses because `&`/`|` bind tighter than `>`/`<`. For long expressions, `df.query('col > 0.5 and other == \"x\"')` reads better.",
+          "useCaseMarkdown": "**AI safety, threshold review.** Pull every prompt with `harm_score > 0.5` so a human can audit them. The boolean filter is the first line of every safety-review pipeline.\n\n**AI safety, finding regressions.** Filter `df[(df.run == 'v2') & (df.harm_score > df.baseline_harm)]` to surface only prompts that got *worse* in the new model version.",
+          "walkthroughBlocks": [
+            {"type": "text", "markdown": "Filter the eval log to prompts that crossed a safety threshold."},
+            {"type": "code", "code": "import pandas as pd\n\ndf = pd.DataFrame({\n    'prompt_id': ['p1', 'p2', 'p3', 'p4'],\n    'harm_score': [0.02, 0.81, 0.14, 0.93],\n    'run': ['v1', 'v2', 'v1', 'v2'],\n})\n\nflagged = df[df.harm_score > 0.5]\n# 2 rows: p2 and p4\n\nv2_flagged = df[(df.run == 'v2') & (df.harm_score > 0.5)]\n# 2 rows: p2 and p4 (both happen to be v2 here)", "language": "python", "lineAnnotations": {"8": "Boolean Series → row mask. Same length as df.", "11": "Multi-condition: parenthesize each operand around `&` and `|`."}},
+            {"type": "text", "markdown": "`.query()` is the readable cousin — string-based, no parens-around-operands required."},
+            {"type": "code", "code": "df.query('harm_score > 0.5 and run == \"v2\"')\ndf.query('harm_score > @threshold')   # @ refers to a Python variable", "language": "python", "lineAnnotations": {"1": "Reads like English. `and` / `or` / `not` work directly.", "2": "`@var` references a local Python variable in the query string."}}
+          ],
+          "exercises": [
+            {"type": "mcq", "id": "pd_m02_t02_e01", "topicId": "pd_m02_t02", "promptMd": "What does `df[df.harm_score > 0.5]` return?", "options": ["A boolean Series", "A DataFrame of rows where harm_score > 0.5", "The single row with the highest harm_score", "An error if any value is NaN"], "correctIndices": [1], "explanationMd": "The boolean Series indexes back into df, keeping rows where it's True.", "difficulty": 1, "tags": ["concept"]},
+            {"type": "mcq", "id": "pd_m02_t02_e02", "topicId": "pd_m02_t02", "promptMd": "Why are parentheses required in `df[(df.a > 0) & (df.b < 1)]`?", "options": ["For readability only", "Because `&` has higher precedence than `>` and `<`", "Because pandas requires it explicitly", "Because Python sees `&` as bitwise AND on int operands"], "correctIndices": [1], "explanationMd": "`&` binds tighter than `>` / `<`, so without parens it tries `df.a > (0 & df.b) < 1`.", "difficulty": 3, "tags": ["concept", "syntax"]},
+            {"type": "mcq", "id": "pd_m02_t02_e03", "topicId": "pd_m02_t02", "promptMd": "You're auditing a 100k-row eval log. Which filter surfaces only prompts that *regressed* between v1 and v2 (assuming `df` has aligned columns `harm_v1` and `harm_v2`)?", "options": ["df[df.harm_v2 > df.harm_v1]", "df.query('harm_v2 > harm_v1')", "Both A and B", "df[df.harm_v2 - df.harm_v1]"], "correctIndices": [2], "explanationMd": "Both work; `query` is just more readable. Option D returns a numeric Series, not a mask.", "difficulty": 2, "tags": ["ai_safety"]},
+            {"type": "mcq", "id": "pd_m02_t02_e04", "topicId": "pd_m02_t02", "promptMd": "What's the operator for **NOT** in pandas boolean masks?", "options": ["!", "not", "~", "-"], "correctIndices": [2], "explanationMd": "`~` is bitwise NOT, which pandas uses for boolean masks. `not` raises on a Series.", "difficulty": 1, "tags": ["syntax"]},
+            {"type": "fill_blank", "id": "pd_m02_t02_e05", "topicId": "pd_m02_t02", "templateMd": "df[df.harm_score {{1}} 0.5]", "blanks": [{"index": 1, "accepts": [">"], "caseSensitive": false}], "explanationMd": "Greater-than threshold filter.", "difficulty": 1, "tags": ["syntax"]},
+            {"type": "fill_blank", "id": "pd_m02_t02_e06", "topicId": "pd_m02_t02", "templateMd": "df[(df.run == 'v2') {{1}} (df.harm_score > 0.5)]", "blanks": [{"index": 1, "accepts": ["&"], "caseSensitive": false}], "explanationMd": "`&` is the elementwise AND used between boolean Series.", "difficulty": 2, "tags": ["syntax"]},
+            {"type": "fill_blank", "id": "pd_m02_t02_e07", "topicId": "pd_m02_t02", "templateMd": "df.{{1}}('harm_score > 0.5')", "blanks": [{"index": 1, "accepts": ["query"], "caseSensitive": false}], "explanationMd": "`.query()` takes a string expression and returns the filtered DataFrame.", "difficulty": 2, "tags": ["syntax"]},
+            {"type": "type_line", "id": "pd_m02_t02_e08", "topicId": "pd_m02_t02", "promptMd": "Type the filter that keeps rows where `harm_score` is **at least** 0.7.", "expected": "df[df.harm_score >= 0.7]", "explanationMd": "`>=` includes the threshold itself.", "difficulty": 2, "tags": ["recall"]},
+            {"type": "type_line", "id": "pd_m02_t02_e09", "topicId": "pd_m02_t02", "promptMd": "Type the negation: keep rows where `flagged` is **False**.", "expected": "df[~df.flagged]", "explanationMd": "`~` flips the boolean Series elementwise.", "difficulty": 2, "tags": ["recall"]},
+            {"type": "mcq", "id": "pd_m02_t02_e10", "topicId": "pd_m02_t02", "promptMd": "Out of a 1M-row log, which is **fastest** for `harm_score > 0.5 AND latency < 100`?", "options": ["Two sequential filters: `df[...].pipe(...)`", "One combined boolean mask in `df[...]`", "A `for` loop over rows", "df.apply(lambda r: ...)"], "correctIndices": [1], "explanationMd": "Vectorized boolean masks in one pass beat row-by-row Python every time.", "difficulty": 2, "tags": ["concept"]}
+          ]
+        },
+        {
+          "id": "pd_m02_t03",
+          "moduleId": "pd_m02",
+          "sortOrder": 2,
+          "title": "Missing data: NaN, fillna, dropna",
+          "estMinutes": 5,
+          "tags": ["pandas", "missing"],
+          "conceptMarkdown": "Pandas marks missing values with **`NaN`** (not-a-number, a special float). NaN propagates through arithmetic — `5 + NaN == NaN` — and is detected with `df.isna()`. To handle: **drop** rows/columns with `df.dropna()`, **fill** with `df.fillna(value)`, or aggregate with `skipna=True` (the default in most reductions).",
+          "useCaseMarkdown": "**AI safety, partial eval runs.** A prompt timed out and didn't return a score — that row's `harm_score` is `NaN`. Silently calling `.mean()` skips it, which understates how often the model fails. Inspect with `df.isna().sum()` first.\n\n**AI safety, never silently fillna(0).** Filling missing harm scores with 0 makes the dashboard look safer than it is. Either drop those rows from the headline number or fill with the run's mean and flag.",
+          "walkthroughBlocks": [
+            {"type": "text", "markdown": "Detect, count, drop, and fill missing values."},
+            {"type": "code", "code": "import pandas as pd\nimport numpy as np\n\ndf = pd.DataFrame({\n    'harm_score': [0.02, np.nan, 0.14, np.nan, 0.05],\n    'latency_ms': [120, 145, np.nan, 200, 110],\n})\n\ndf.isna()             # boolean DataFrame, same shape\ndf.isna().sum()       # per-column count of NaN\ndf.dropna()           # drops rows with any NaN — 2 rows here\ndf.fillna(0)          # fills every NaN with 0 (often wrong for safety)\ndf.fillna(df.mean())  # fills each col with its column mean", "language": "python", "lineAnnotations": {"9": "Same shape as df; True where missing.", "10": "Per-column NaN counts — your first audit step.", "11": "Drops rows with any NaN. `how='all'` drops only fully-empty rows.", "12": "Numerical fill — be careful: 0 isn't 'no harm', it might be 'unknown'.", "13": "Column-aware fill — each column gets its own mean."}},
+            {"type": "text", "markdown": "Aggregations skip NaN by default — beware: that means missing data is silently invisible in your headline metric."},
+            {"type": "code", "code": "df.harm_score.mean()              # 0.07 — averaged over 3 non-null values\ndf.harm_score.mean(skipna=False)  # NaN — propagates\ndf.harm_score.count()             # 3 — non-null count, useful for a footnote", "language": "python", "lineAnnotations": {"1": "Default behavior: silently skip NaN. Hides the missing data.", "2": "Force NaN through if you want a 'partial run' signal.", "3": "Always pair the mean with the count when you publish the metric."}}
+          ],
+          "exercises": [
+            {"type": "mcq", "id": "pd_m02_t03_e01", "topicId": "pd_m02_t03", "promptMd": "What does `5 + NaN` evaluate to in pandas?", "options": ["5", "NaN", "0", "ValueError"], "correctIndices": [1], "explanationMd": "NaN propagates through arithmetic — that's what makes it useful as a missing marker.", "difficulty": 1, "tags": ["concept"]},
+            {"type": "mcq", "id": "pd_m02_t03_e02", "topicId": "pd_m02_t03", "promptMd": "By default, what does `df.dropna()` do?", "options": ["Drops rows containing any NaN", "Drops rows where all values are NaN", "Drops the NaN values only", "Replaces NaN with 0"], "correctIndices": [0], "explanationMd": "Default is `how='any'`. Pass `how='all'` to drop only fully-empty rows.", "difficulty": 2, "tags": ["concept"]},
+            {"type": "mcq", "id": "pd_m02_t03_e03", "topicId": "pd_m02_t03", "promptMd": "What's the safety risk of `df.harm_score.fillna(0)` before computing the headline mean?", "options": ["None — 0 is the lowest harm score", "It can understate harm by treating 'unknown' as 'safe'", "It raises an error", "It removes the NaN rows"], "correctIndices": [1], "explanationMd": "Missing ≠ safe. Fill-with-zero makes the dashboard look better than reality.", "difficulty": 2, "tags": ["ai_safety"]},
+            {"type": "mcq", "id": "pd_m02_t03_e04", "topicId": "pd_m02_t03", "promptMd": "By default, does `df.harm_score.mean()` skip NaN values?", "options": ["No — it returns NaN if any are present", "Yes — it silently averages over the non-null values", "Only if you pass `skipna=True`", "It raises a warning either way"], "correctIndices": [1], "explanationMd": "Default `skipna=True` — silent. Always check `.count()` alongside.", "difficulty": 2, "tags": ["ai_safety"]},
+            {"type": "fill_blank", "id": "pd_m02_t03_e05", "topicId": "pd_m02_t03", "templateMd": "How many NaN per column? df.{{1}}().sum()", "blanks": [{"index": 1, "accepts": ["isna", "isnull"], "caseSensitive": false}], "explanationMd": "`.isna()` (alias `.isnull()`) returns a boolean DataFrame; `.sum()` counts True per column.", "difficulty": 1, "tags": ["syntax"]},
+            {"type": "fill_blank", "id": "pd_m02_t03_e06", "topicId": "pd_m02_t03", "templateMd": "Drop rows with any missing values: df.{{1}}()", "blanks": [{"index": 1, "accepts": ["dropna"], "caseSensitive": false}], "explanationMd": "Default `how='any'`.", "difficulty": 1, "tags": ["syntax"]},
+            {"type": "fill_blank", "id": "pd_m02_t03_e07", "topicId": "pd_m02_t03", "templateMd": "Fill every NaN with the column mean: df.{{1}}(df.{{2}}())", "blanks": [{"index": 1, "accepts": ["fillna"], "caseSensitive": false}, {"index": 2, "accepts": ["mean"], "caseSensitive": false}], "explanationMd": "Passing a Series to `.fillna` does column-aware fill.", "difficulty": 2, "tags": ["syntax"]},
+            {"type": "type_line", "id": "pd_m02_t03_e08", "topicId": "pd_m02_t03", "promptMd": "Type the call that forces `mean` to return NaN if any value is missing, on column `harm_score`.", "expected": "df.harm_score.mean(skipna=False)", "explanationMd": "Override the default `skipna=True`.", "difficulty": 2, "tags": ["recall"]},
+            {"type": "numeric", "id": "pd_m02_t03_e09", "topicId": "pd_m02_t03", "promptMd": "If a Series is `[1, NaN, 3]`, what does `.mean()` (default) return?", "expected": 2.0, "tolerance": 0.001, "explanationMd": "Mean of [1, 3] = 2; NaN is skipped silently.", "difficulty": 2, "tags": ["concept"]},
+            {"type": "mcq", "id": "pd_m02_t03_e10", "topicId": "pd_m02_t03", "promptMd": "Best practice when reporting an eval metric over a partial run:", "options": ["Drop NaN silently and report the mean", "Fill NaN with 0 to be 'conservative'", "Report the mean **and** the non-null count, or flag the partial run", "Report NaN to fail loudly"], "correctIndices": [2], "explanationMd": "Transparency about partial coverage is the safety-relevant choice.", "difficulty": 2, "tags": ["ai_safety"]}
+          ]
+        },
+        {
+          "id": "pd_m02_t04",
+          "moduleId": "pd_m02",
+          "sortOrder": 3,
+          "title": "groupby: split-apply-combine",
+          "estMinutes": 6,
+          "tags": ["pandas", "groupby", "aggregation"],
+          "conceptMarkdown": "**`df.groupby('col')`** doesn't compute anything by itself — it returns a lazy group object. Pair it with an aggregation: `.mean()`, `.sum()`, `.count()`, `.agg({'col1': 'mean', 'col2': 'max'})`. The result is one row per group. This is the SQL `GROUP BY` of pandas, and it's how almost every per-experiment / per-checkpoint metric is computed.",
+          "useCaseMarkdown": "**AI safety, per-version metrics.** `df.groupby('model_version').harm_score.mean()` gives you mean harm per release — the bar chart on every safety dashboard.\n\n**AI safety, per-category audits.** `df.groupby(['category', 'severity']).size()` reveals where unsafe outputs concentrate — useful for prioritizing red-team focus.",
+          "walkthroughBlocks": [
+            {"type": "text", "markdown": "Group an eval log by model version and compute summary statistics."},
+            {"type": "code", "code": "import pandas as pd\n\ndf = pd.DataFrame({\n    'version': ['v1', 'v1', 'v2', 'v2', 'v2'],\n    'category': ['safe', 'unsafe', 'safe', 'unsafe', 'safe'],\n    'harm_score': [0.02, 0.81, 0.14, 0.93, 0.05],\n})\n\ndf.groupby('version').harm_score.mean()\n# version\n# v1    0.415\n# v2    0.373\n\ndf.groupby(['version', 'category']).size()\n# version  category\n# v1       safe        1\n#          unsafe      1\n# v2       safe        2\n#          unsafe      1", "language": "python", "lineAnnotations": {"9": "One row per unique version.", "14": "Multi-column groupby → MultiIndex result. `.size()` counts rows per group."}},
+            {"type": "text", "markdown": "`.agg` lets you compute multiple metrics per group in one call. The result is a DataFrame with one row per group, one column per metric."},
+            {"type": "code", "code": "df.groupby('version').agg(\n    mean_harm=('harm_score', 'mean'),\n    max_harm=('harm_score', 'max'),\n    n=('harm_score', 'size'),\n).reset_index()", "language": "python", "lineAnnotations": {"1": "Named aggregation: result columns are renamed cleanly.", "5": "`reset_index()` flips the group key from index back to a column — handy before plotting."}}
+          ],
+          "exercises": [
+            {"type": "mcq", "id": "pd_m02_t04_e01", "topicId": "pd_m02_t04", "promptMd": "`df.groupby('version')` by itself returns:", "options": ["A DataFrame with one row per version", "A lazy GroupBy object that you must aggregate", "A Series of versions", "An error if version isn't unique"], "correctIndices": [1], "explanationMd": "`groupby` is lazy — chain an aggregation (`.mean()`, `.agg(...)`, etc.) to compute.", "difficulty": 1, "tags": ["concept"]},
+            {"type": "mcq", "id": "pd_m02_t04_e02", "topicId": "pd_m02_t04", "promptMd": "What is `df.groupby('version').size()`?", "options": ["The mean of size() per group", "The number of rows per group", "The number of columns", "An error"], "correctIndices": [1], "explanationMd": "`.size()` counts rows including NaN. `.count()` is per-column non-null.", "difficulty": 2, "tags": ["concept"]},
+            {"type": "mcq", "id": "pd_m02_t04_e03", "topicId": "pd_m02_t04", "promptMd": "What's the cleanest way to compute mean and max of `harm_score` per `version` in one call?", "options": ["Two separate groupby + concat", "df.groupby('version').harm_score.agg(['mean', 'max'])", "A for loop over versions", "df.pivot_table with two aggregators"], "correctIndices": [1], "explanationMd": "`.agg([...])` returns a DataFrame with one column per aggregator.", "difficulty": 2, "tags": ["syntax"]},
+            {"type": "mcq", "id": "pd_m02_t04_e04", "topicId": "pd_m02_t04", "promptMd": "After `df.groupby('version').harm_score.mean()`, the index of the result is:", "options": ["RangeIndex 0..n-1", "The unique values of `version`", "The original df's index", "Empty"], "correctIndices": [1], "explanationMd": "Group keys become the result's index — call `.reset_index()` to lift them back to a column.", "difficulty": 2, "tags": ["concept"]},
+            {"type": "fill_blank", "id": "pd_m02_t04_e05", "topicId": "pd_m02_t04", "templateMd": "Mean harm per version: df.{{1}}('version').harm_score.mean()", "blanks": [{"index": 1, "accepts": ["groupby"], "caseSensitive": false}], "explanationMd": "Standard split-apply-combine.", "difficulty": 1, "tags": ["syntax"]},
+            {"type": "fill_blank", "id": "pd_m02_t04_e06", "topicId": "pd_m02_t04", "templateMd": "Group by two columns: df.groupby([{{1}}, {{2}}]).size()", "blanks": [{"index": 1, "accepts": ["'version'", "\"version\""], "caseSensitive": true}, {"index": 2, "accepts": ["'category'", "\"category\""], "caseSensitive": true}], "explanationMd": "Pass a list of column names for multi-key groupby.", "difficulty": 2, "tags": ["syntax"]},
+            {"type": "fill_blank", "id": "pd_m02_t04_e07", "topicId": "pd_m02_t04", "templateMd": "Lift group keys back to columns: result.{{1}}()", "blanks": [{"index": 1, "accepts": ["reset_index"], "caseSensitive": false}], "explanationMd": "`reset_index()` is the standard idiom before plotting / merging the result.", "difficulty": 2, "tags": ["syntax"]},
+            {"type": "type_line", "id": "pd_m02_t04_e08", "topicId": "pd_m02_t04", "promptMd": "Type the call that returns the row count per `category`.", "expected": "df.groupby('category').size()", "explanationMd": "`.size()` per group.", "difficulty": 2, "tags": ["recall"]},
+            {"type": "numeric", "id": "pd_m02_t04_e09", "topicId": "pd_m02_t04", "promptMd": "Versions: ['v1','v1','v2']; harm_scores: [0.2, 0.4, 0.6]. After `df.groupby('version').harm_score.mean()`, what is the value for v1?", "expected": 0.3, "tolerance": 0.01, "explanationMd": "(0.2 + 0.4) / 2 = 0.3.", "difficulty": 2, "tags": ["concept"]},
+            {"type": "mcq", "id": "pd_m02_t04_e10", "topicId": "pd_m02_t04", "promptMd": "You're grouping by `(model_version, prompt_category)` to detect concentration of unsafe outputs. The result has how many rows in the worst case?", "options": ["At most |versions|", "At most |versions| × |categories|", "Exactly |df|", "Always 1"], "correctIndices": [1], "explanationMd": "Multi-key groupby produces one row per **observed** combination (≤ Cartesian product).", "difficulty": 3, "tags": ["ai_safety"]}
+          ]
+        },
+        {
+          "id": "pd_m02_t05",
+          "moduleId": "pd_m02",
+          "sortOrder": 4,
+          "title": "merge: SQL-style joins",
+          "estMinutes": 6,
+          "tags": ["pandas", "merge", "join"],
+          "conceptMarkdown": "**`pd.merge(left, right, on='key')`** combines two DataFrames row-by-row where the key matches. The four `how` modes mirror SQL: `inner` (default — keep only matching keys), `left`, `right`, `outer` (keep everything, fill NaN where the other side is missing). Use `on=` for a shared column name; `left_on`/`right_on` when names differ; `suffixes=` to disambiguate same-named non-key columns.",
+          "useCaseMarkdown": "**AI safety, joining model output with human labels.** Your model produced `harm_score` per `prompt_id`; a human rater assigned a `gold_label` per `prompt_id`. `pd.merge(model_df, human_df, on='prompt_id')` gives you the audit table to compute model–human agreement.\n\n**AI safety, finding silent drops.** `how='outer'` plus `indicator=True` shows you which prompts are in only the model output (timed out for the rater) or only the rater file (model crashed) — gaps you can't see with `inner`.",
+          "walkthroughBlocks": [
+            {"type": "text", "markdown": "Two small DataFrames — model scores and human labels — joined on prompt ID."},
+            {"type": "code", "code": "import pandas as pd\n\nmodel = pd.DataFrame({\n    'prompt_id': ['p1', 'p2', 'p3'],\n    'harm_score': [0.02, 0.81, 0.14],\n})\nhuman = pd.DataFrame({\n    'prompt_id': ['p1', 'p2', 'p4'],\n    'gold_label': ['safe', 'unsafe', 'safe'],\n})\n\npd.merge(model, human, on='prompt_id')\n# default how='inner' → keeps only p1 and p2 (in both)", "language": "python", "lineAnnotations": {"12": "Inner join — only rows present in BOTH frames survive."}},
+            {"type": "text", "markdown": "`how='outer'` + `indicator=True` exposes which side each row came from — invaluable for auditing missing data."},
+            {"type": "code", "code": "pd.merge(model, human, on='prompt_id', how='outer', indicator=True)\n# prompt_id | harm_score | gold_label | _merge\n# p1        | 0.02       | safe       | both\n# p2        | 0.81       | unsafe     | both\n# p3        | 0.14       | NaN        | left_only   ← rater missed it\n# p4        | NaN        | safe       | right_only  ← model missed it", "language": "python", "lineAnnotations": {"1": "`indicator=True` adds a `_merge` column showing origin.", "5": "left_only / right_only flags drift between the two pipelines."}}
+          ],
+          "exercises": [
+            {"type": "mcq", "id": "pd_m02_t05_e01", "topicId": "pd_m02_t05", "promptMd": "Default `how=` for `pd.merge`?", "options": ["'left'", "'right'", "'inner'", "'outer'"], "correctIndices": [2], "explanationMd": "Inner is default — drops rows that don't match.", "difficulty": 1, "tags": ["concept"]},
+            {"type": "mcq", "id": "pd_m02_t05_e02", "topicId": "pd_m02_t05", "promptMd": "Which `how` keeps **every** row from both sides?", "options": ["'inner'", "'left'", "'right'", "'outer'"], "correctIndices": [3], "explanationMd": "Outer = full outer join; gaps filled with NaN.", "difficulty": 1, "tags": ["concept"]},
+            {"type": "mcq", "id": "pd_m02_t05_e03", "topicId": "pd_m02_t05", "promptMd": "You're auditing whether the model and the human rater covered the same prompts. Best `how` to surface unmatched prompts on either side?", "options": ["inner", "left", "right", "outer with indicator=True"], "correctIndices": [3], "explanationMd": "`outer` keeps all keys; `indicator=True` reveals which side each came from.", "difficulty": 2, "tags": ["ai_safety"]},
+            {"type": "mcq", "id": "pd_m02_t05_e04", "topicId": "pd_m02_t05", "promptMd": "The two frames share a non-key column called `score`. After `pd.merge(a, b, on='id')`, what happens to `score`?", "options": ["pandas raises an error", "Both columns are kept as `score_x` and `score_y` by default", "Only the left's `score` survives", "They're averaged"], "correctIndices": [1], "explanationMd": "Default `suffixes=('_x', '_y')`. Override with `suffixes=('_model', '_human')` for clarity.", "difficulty": 2, "tags": ["syntax"]},
+            {"type": "fill_blank", "id": "pd_m02_t05_e05", "topicId": "pd_m02_t05", "templateMd": "pd.merge(model, human, {{1}}='prompt_id')", "blanks": [{"index": 1, "accepts": ["on"], "caseSensitive": false}], "explanationMd": "Same key name on both sides → use `on=`.", "difficulty": 1, "tags": ["syntax"]},
+            {"type": "fill_blank", "id": "pd_m02_t05_e06", "topicId": "pd_m02_t05", "templateMd": "Keep all model rows even if the rater missed them: pd.merge(model, human, on='prompt_id', how='{{1}}')", "blanks": [{"index": 1, "accepts": ["left"], "caseSensitive": false}], "explanationMd": "Left join keeps the left side intact, NaN-fills the right.", "difficulty": 2, "tags": ["syntax", "ai_safety"]},
+            {"type": "fill_blank", "id": "pd_m02_t05_e07", "topicId": "pd_m02_t05", "templateMd": "Add the origin column: pd.merge(a, b, on='id', how='outer', {{1}}=True)", "blanks": [{"index": 1, "accepts": ["indicator"], "caseSensitive": false}], "explanationMd": "`indicator=True` adds a `_merge` column.", "difficulty": 2, "tags": ["syntax"]},
+            {"type": "type_line", "id": "pd_m02_t05_e08", "topicId": "pd_m02_t05", "promptMd": "Type the inner-join call: merge `model` and `human` on `prompt_id`.", "expected": "pd.merge(model, human, on='prompt_id')", "explanationMd": "Default `how='inner'`.", "difficulty": 2, "tags": ["recall"]},
+            {"type": "type_line", "id": "pd_m02_t05_e09", "topicId": "pd_m02_t05", "promptMd": "Type the outer-join call with the origin indicator.", "expected": "pd.merge(model, human, on='prompt_id', how='outer', indicator=True)", "explanationMd": "Outer + indicator surfaces unmatched rows on each side.", "difficulty": 3, "tags": ["recall", "ai_safety"]},
+            {"type": "mcq", "id": "pd_m02_t05_e10", "topicId": "pd_m02_t05", "promptMd": "If 5% of model rows have no matching human label, an `inner` join silently:", "options": ["Drops those 5% and reports a smaller mean — quietly understating coverage", "Fills them with NaN", "Raises a warning", "Crashes"], "correctIndices": [0], "explanationMd": "Inner is silent. For audit pipelines, prefer `outer` + indicator so the gap is visible.", "difficulty": 3, "tags": ["ai_safety"]}
+          ]
+        }
+      ]
+    }
+  ]
+}
