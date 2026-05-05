@@ -51,7 +51,46 @@ dev_dependencies:
   riverpod_lint: ^2.6.5
   mocktail: ^1.0.4
 
+  # Native launcher icon + splash generators (run-once dev tools)
+  flutter_launcher_icons: ^0.14.1
+  flutter_native_splash: ^2.4.1
+
 flutter:
   uses-material-design: true
   assets:
     - assets/content/
+    - assets/icon/
+
+# `dart run flutter_launcher_icons` generates platform-specific
+# launcher icons from assets/icon/icon.png. Background uses parchment
+# bg (#F6F1E8) so the owl reads well behind Android's adaptive mask.
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: "assets/icon/icon.png"
+  adaptive_icon_background: "#F6F1E8"
+  adaptive_icon_foreground: "assets/icon/icon.png"
+  remove_alpha_ios: true
+  web:
+    generate: true
+    image_path: "assets/icon/icon.png"
+    background_color: "#F6F1E8"
+    theme_color: "#D2542A"
+  windows:
+    generate: true
+    image_path: "assets/icon/icon.png"
+    icon_size: 256
+
+# `dart run flutter_native_splash:create` writes splash assets that the
+# native launchers show during cold boot. Same parchment bg keeps the
+# transition into the in-app theme seamless.
+flutter_native_splash:
+  color: "#F6F1E8"
+  color_dark: "#0F0E0C"
+  image: "assets/icon/icon.png"
+  image_dark: "assets/icon/icon.png"
+  android_12:
+    color: "#F6F1E8"
+    color_dark: "#0F0E0C"
+    image: "assets/icon/icon.png"
+    image_dark: "assets/icon/icon.png"
