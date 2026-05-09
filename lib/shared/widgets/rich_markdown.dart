@@ -94,16 +94,21 @@ class _InlineMathBuilder extends MarkdownElementBuilder {
   _InlineMathBuilder(this.theme);
   final ThemeData theme;
 
+  // visitElementAfter is the reliable path for inline custom elements in
+  // flutter_markdown_plus — visitText's widget return gets swallowed when
+  // the element is inline. We grab the LaTeX from element.textContent.
   @override
-  Widget? visitText(md.Text text, TextStyle? preferredStyle) {
+  Widget? visitElementAfter(md.Element element, TextStyle? preferredStyle) {
+    final String latex = element.textContent;
+    final TextStyle effective = preferredStyle ??
+        theme.textTheme.bodyLarge ??
+        TextStyle(color: theme.colorScheme.onSurface);
     return Math.tex(
-      text.text,
+      latex,
       mathStyle: MathStyle.text,
-      textStyle: preferredStyle ??
-          theme.textTheme.bodyLarge?.copyWith(
-            color: theme.colorScheme.onSurface,
-          ),
-      onErrorFallback: (_) => Text(text.text, style: preferredStyle),
+      textStyle: effective,
+      onErrorFallback: (FlutterMathException _) =>
+          Text(latex, style: effective),
     );
   }
 }
@@ -116,7 +121,8 @@ class _BlockMathBuilder extends MarkdownElementBuilder {
   bool isBlockElement() => true;
 
   @override
-  Widget? visitText(md.Text text, TextStyle? preferredStyle) {
+  Widget? visitElementAfter(md.Element element, TextStyle? preferredStyle) {
+    final String latex = element.textContent;
     return Container(
       width: double.infinity,
       alignment: Alignment.center,
@@ -124,13 +130,13 @@ class _BlockMathBuilder extends MarkdownElementBuilder {
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         child: Math.tex(
-          text.text,
+          latex,
           mathStyle: MathStyle.display,
           textStyle: TextStyle(
             fontSize: 18,
             color: theme.colorScheme.onSurface,
           ),
-          onErrorFallback: (_) => Text(text.text),
+          onErrorFallback: (FlutterMathException _) => Text(latex),
         ),
       ),
     );
