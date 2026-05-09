@@ -57,8 +57,15 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  # Flutter does NOT recurse into subdirectories — each domain's folder
+  # must be listed explicitly so the loader sees every JSON in
+  # AssetManifest.json.
   assets:
     - assets/content/
+    - assets/content/pandas/
+    - assets/content/matplotlib/
+    - assets/content/linear_algebra/
+    - assets/content/differential_calculus/
     - assets/icon/
 
 # `dart run flutter_launcher_icons` generates platform-specific

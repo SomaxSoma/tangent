@@ -148,7 +148,13 @@ class SrsScheduleT extends Table {
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase([QueryExecutor? executor])
-      : super(executor ?? driftDatabase(name: 'tangent'));
+      : super(executor ?? driftDatabase(
+              name: 'tangent',
+              web: DriftWebOptions(
+                sqlite3Wasm: Uri.parse('sqlite3.wasm'),
+                driftWorker: Uri.parse('drift_worker.js'),
+              ),
+            ));
 
   /// In-memory constructor for tests.
   AppDatabase.memory() : super(driftDatabase(name: 'tangent_test'));

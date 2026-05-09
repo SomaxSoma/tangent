@@ -6,6 +6,7 @@ import '../../../data/models/exercise.dart';
 import '../../../shared/widgets/answer_chip.dart';
 import '../../../shared/widgets/code_block.dart';
 import '../../../shared/widgets/math_block.dart';
+import '../../../shared/widgets/rich_markdown.dart';
 
 /// Renders an MCQ. Single- or multi-select based on `correctIndices.length`.
 /// After grading, every chip turns into one of correct/incorrect/missed.
@@ -31,7 +32,7 @@ class McqWidget extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
       children: <Widget>[
-        MarkdownBody(
+        RichMarkdown(
           data: exercise.promptMd,
           styleSheet: MarkdownStyleSheet.fromTheme(theme).copyWith(
             p: theme.textTheme.titleLarge?.copyWith(height: 1.4),

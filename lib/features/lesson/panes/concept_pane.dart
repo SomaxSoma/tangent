@@ -5,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 
 import '../../../core/theme/theme.dart';
 import '../../../data/models/topic.dart';
+import '../../../shared/widgets/rich_markdown.dart';
 
 /// First pane: the concept blurb + the AI-safety use-case framing for the
 /// topic. Two stacked markdown blocks separated by a soft divider.
@@ -37,7 +38,7 @@ class ConceptPane extends StatelessWidget {
           style: theme.textTheme.labelLarge
               ?.copyWith(color: theme.inkMuted, letterSpacing: 1.5)),
       const SizedBox(height: 8),
-      MarkdownBody(data: topic.conceptMarkdown, styleSheet: style),
+      RichMarkdown(data: topic.conceptMarkdown, styleSheet: style),
       const SizedBox(height: 26),
       Container(
         padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
@@ -61,7 +62,7 @@ class ConceptPane extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 6),
-            MarkdownBody(data: topic.useCaseMarkdown, styleSheet: style),
+            RichMarkdown(data: topic.useCaseMarkdown, styleSheet: style),
           ],
         ),
       ),

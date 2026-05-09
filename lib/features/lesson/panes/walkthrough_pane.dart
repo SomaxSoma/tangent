@@ -1,12 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../../../core/theme/theme.dart';
 import '../../../data/models/topic.dart';
 import '../../../data/models/walkthrough_block.dart';
 import '../../../shared/widgets/code_block.dart';
 import '../../../shared/widgets/math_block.dart';
+import '../../../shared/widgets/rich_markdown.dart';
 
 /// Second pane: the topic's ordered walkthrough — text + code + math + table.
 /// Charts are part of the schema but rendered only in Phase 6 (fl_chart).
@@ -48,16 +47,7 @@ class WalkthroughPane extends StatelessWidget {
   Widget _renderBlock(BuildContext context, WalkthroughBlock block) {
     final ThemeData theme = Theme.of(context);
     return switch (block) {
-      WalkthroughText(:final markdown) => MarkdownBody(
-          data: markdown,
-          styleSheet: MarkdownStyleSheet.fromTheme(theme).copyWith(
-            p: theme.textTheme.bodyLarge?.copyWith(height: 1.55),
-            code: theme.textTheme.bodyMedium?.copyWith(
-              fontFamily: GoogleFonts.jetBrainsMono().fontFamily,
-              backgroundColor: theme.codeBg,
-            ),
-          ),
-        ),
+      WalkthroughText(:final markdown) => RichMarkdown(data: markdown),
       WalkthroughCode(:final code, :final language) =>
         CodeBlock(code: code, language: language),
       WalkthroughMath(:final latex, :final caption) =>

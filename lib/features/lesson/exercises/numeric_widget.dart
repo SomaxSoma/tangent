@@ -5,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 
 import '../../../core/theme/theme.dart';
 import '../../../data/models/exercise.dart';
+import '../../../shared/widgets/rich_markdown.dart';
 
 /// Numeric input exercise — graded against `expected` with `tolerance`.
 class NumericWidget extends StatefulWidget {
@@ -61,7 +62,7 @@ class _NumericWidgetState extends State<NumericWidget> {
             style: theme.textTheme.labelLarge?.copyWith(
                 color: theme.inkMuted, letterSpacing: 1.5)),
         const SizedBox(height: 12),
-        MarkdownBody(
+        RichMarkdown(
           data: widget.exercise.promptMd,
           styleSheet: MarkdownStyleSheet.fromTheme(theme).copyWith(
             p: theme.textTheme.titleLarge?.copyWith(height: 1.4),
@@ -69,10 +70,7 @@ class _NumericWidgetState extends State<NumericWidget> {
         ),
         if (widget.exercise.supportingMd != null) ...<Widget>[
           const SizedBox(height: 12),
-          MarkdownBody(
-            data: widget.exercise.supportingMd!,
-            styleSheet: MarkdownStyleSheet.fromTheme(theme),
-          ),
+          RichMarkdown(data: widget.exercise.supportingMd!),
         ],
         const SizedBox(height: 18),
         Container(

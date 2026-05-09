@@ -3,6 +3,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 
 import '../../core/theme/theme.dart';
+import 'rich_markdown.dart';
 
 /// Slide-up strip shown at the bottom of the practice pane after the user
 /// submits an answer. Color-coded green/red, with an inline-markdown
@@ -50,9 +51,8 @@ class FeedbackStrip extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 6),
-          MarkdownBody(
+          RichMarkdown(
             data: explanationMd,
-            shrinkWrap: true,
             styleSheet: MarkdownStyleSheet.fromTheme(theme).copyWith(
               p: theme.textTheme.bodyMedium,
               code: theme.textTheme.bodyMedium?.copyWith(

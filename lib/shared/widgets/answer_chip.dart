@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../core/theme/theme.dart';
+import 'rich_markdown.dart';
 
 /// Per-option visual state on an MCQ.
 enum ChipMode { idle, selected, correct, incorrect, missed }
@@ -78,10 +79,12 @@ class AnswerChip extends StatelessWidget {
         child: Row(
           children: <Widget>[
             Expanded(
-              child: Text(
-                label,
-                style: theme.textTheme.bodyLarge?.copyWith(color: fg),
-              ),
+              child: label.contains(r'$')
+                  ? RichMarkdown(data: label)
+                  : Text(
+                      label,
+                      style: theme.textTheme.bodyLarge?.copyWith(color: fg),
+                    ),
             ),
             if (icon != null) ...<Widget>[
               const SizedBox(width: 8),
