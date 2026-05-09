@@ -4,6 +4,7 @@ A phone-first, Duolingo-shaped learner for **pandas, matplotlib, linear algebra,
 
 > _"the curve always finds you"_
 
+You can download the APK here : https://github.com/SomaxSoma/tangent/releases/tag/v0.1.0
 ---
 
 ## Stack
