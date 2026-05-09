@@ -63,8 +63,8 @@ dev_dependencies:
 # errors. The 2.2.x / 2.4.x lines use platform channels — same Dart API,
 # clean Android build.
 dependency_overrides:
-  path_provider_android: 2.2.16
-  shared_preferences_android: 2.4.10
+  path_provider_android: 2.2.23
+  shared_preferences_android: 2.4.23
 
 flutter:
   uses-material-design: true
